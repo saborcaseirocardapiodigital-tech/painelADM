@@ -2,8 +2,8 @@ import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.1/firebas
 import { getFirestore } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-firestore.js";
 import { getAuth } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-auth.js";
 
-const firebaseConfig = {
-  apiKey: "AIzaSyAsiERDskS8F7VaqGXjDk4kNezVIKAqcPU",
+export const firebaseConfig = {
+  apiKey: "AIzaSyAs1ERDskS8F7VaqSXjDh4kNmzVIKAqcPU",
   authDomain: "sabor-caseiro-1c4e9.firebaseapp.com",
   projectId: "sabor-caseiro-1c4e9",
   storageBucket: "sabor-caseiro-1c4e9.firebasestorage.app",
@@ -12,6 +12,6 @@ const firebaseConfig = {
   measurementId: "G-Q6TEPOY58T"
 };
 
-const app = initializeApp(firebaseConfig);
+export const app = initializeApp(firebaseConfig);
 export const db = getFirestore(app);
 export const auth = getAuth(app);
