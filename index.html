@@ -356,7 +356,8 @@
           document.getElementById('loginPass').value
         );
       } catch (err) {
-        errEl.textContent = 'E-mail ou senha inválidos.';
+        console.error(err);
+        errEl.textContent = `Falha no login: ${err.code || err.message}`;
       }
     });
 
