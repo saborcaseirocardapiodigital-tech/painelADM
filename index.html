@@ -3,905 +3,521 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Painel ADM • Restaurante Sabor Caseiro</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <title>Painel Administrativo - Restaurante Sabor Caseiro</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
   <style>
-    :root {
-      --bg: #f3f4f6;
-      --surface: #ffffff;
-      --sidebar: #141416;
-      --primary: #c81e1e;
-      --primary-dark: #9b1c1c;
-      --gold: #f5b700;
-      --text: #18181b;
-      --muted: #6b7280;
-      --border: #e5e7eb;
-      --success: #16a34a;
-      --success-bg: #dcfce7;
-      --danger: #dc2626;
-      --danger-bg: #fee2e2;
-      --radius: 12px;
-    }
-
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-    html, body { height: 100%; }
-    body {
-      font-family: 'Inter', system-ui, -apple-system, sans-serif;
-      background: var(--bg);
-      color: var(--text);
-    }
-
-    /* LOGIN */
-    #login-screen {
-      min-height: 100vh;
-      display: flex; align-items: center; justify-content: center;
-      padding: 20px; background: #141416;
-    }
-    .login-card {
-      width: 100%; max-width: 390px; background: #fff;
-      border-radius: 16px; padding: 30px 26px;
-      box-shadow: 0 20px 50px rgba(0,0,0,0.35); text-align: center;
-    }
-    .login-badge {
-      width: 64px; height: 64px; border-radius: 50%;
-      background: var(--gold); color: #141416;
-      font-weight: 800; font-size: 1.4rem;
-      display: flex; align-items: center; justify-content: center;
-      margin: 0 auto 12px;
-    }
-    .login-card h1 { font-size: 1.25rem; font-weight: 800; }
-    .login-card p { font-size: 0.88rem; color: var(--muted); margin: 4px 0 20px; }
-    .field { text-align: left; margin-bottom: 13px; }
-    .field label { display: block; font-size: 0.8rem; font-weight: 600; color: #374151; margin-bottom: 5px; }
-    .field input, .field select, .field textarea {
-      width: 100%; padding: 10px 12px;
-      border: 1px solid #d1d5db; border-radius: 8px;
-      font-family: inherit; font-size: 0.9rem; color: var(--text); background: #fff;
-    }
-    .field input:focus, .field select:focus, .field textarea:focus { outline: none; border-color: var(--primary); }
-
-    /* LAYOUT */
-    #app-screen { display: none; min-height: 100vh; }
-    .layout { display: flex; min-height: 100vh; width: 100%; }
-
-    .sidebar {
-      width: 224px;
-      min-width: 224px;
-      background: var(--sidebar);
-      color: #d4d4d8;
-      display: flex;
-      flex-direction: column;
-      position: fixed;
-      top: 0; left: 0; bottom: 0;
-      z-index: 40;
-      transition: transform .22s ease;
-    }
-    .sidebar-brand {
-      padding: 18px 14px 14px;
-      text-align: center;
-      border-bottom: 1px solid rgba(255,255,255,0.08);
-      flex-shrink: 0;
-    }
-    .brand-circle {
-      width: 54px; height: 54px; border-radius: 50%;
-      background: var(--gold); color: #141416;
-      display: flex; align-items: center; justify-content: center;
-      font-size: 1.45rem; font-weight: 800;
-      margin: 0 auto 8px;
-    }
-    .sidebar-brand h2 { font-size: 0.92rem; font-weight: 700; color: #fff; line-height: 1.25; }
-
-    .nav {
-      padding: 10px;
-      display: flex;
-      flex-direction: column;
-      gap: 2px;
-      flex: 0 0 auto;
-      overflow-y: auto;
-    }
-    .nav-btn {
-      width: 100%; border: none; background: transparent; color: #a1a1aa;
-      padding: 9px 12px; border-radius: 8px;
-      display: flex; align-items: center; justify-content: space-between;
-      font-family: inherit; font-size: 0.84rem; font-weight: 500;
-      cursor: pointer; text-align: left; white-space: nowrap;
-    }
-    .nav-btn span.left { display: flex; align-items: center; gap: 9px; }
-    .nav-btn:hover { background: rgba(255,255,255,0.06); color: #fff; }
-    .nav-btn.active { background: var(--primary); color: #fff; font-weight: 600; }
-    .nav-badge {
-      background: var(--primary); color: #fff;
-      font-size: 0.7rem; font-weight: 700;
-      padding: 1px 6px; border-radius: 999px;
-    }
-    .nav-btn.active .nav-badge { background: #fff; color: var(--primary); }
-    .sidebar-footer {
-      margin-top: auto;
-      padding: 10px;
-      border-top: 1px solid rgba(255,255,255,0.08);
-      flex-shrink: 0;
-    }
-
-    .overlay {
-      display: none; position: fixed; inset: 0;
-      background: rgba(0,0,0,0.5); z-index: 35;
-    }
-
-    .main {
-      flex: 1;
-      margin-left: 224px;
-      width: calc(100% - 224px);
-      min-width: 0;
-      display: flex;
-      flex-direction: column;
-    }
-    .topbar {
-      height: 56px; background: #fff; border-bottom: 1px solid var(--border);
-      display: flex; align-items: center; justify-content: space-between;
-      padding: 0 16px; position: sticky; top: 0; z-index: 20;
-    }
-    .topbar-left { display: flex; align-items: center; gap: 10px; }
-    .menu-btn {
-      display: none; border: 1px solid var(--border); background: #fff;
-      width: 34px; height: 34px; border-radius: 8px; cursor: pointer; font-size: 1rem;
-    }
-    .page-title { font-size: 0.95rem; font-weight: 700; }
-    .topbar-right { display: flex; align-items: center; gap: 8px; font-size: 0.76rem; }
-    .online-pill {
-      background: var(--success-bg); color: #15803d;
-      padding: 4px 10px; border-radius: 999px; font-weight: 600;
-      display: inline-flex; align-items: center; gap: 5px; white-space: nowrap;
-    }
-    .admin-chip { color: #374151; font-weight: 600; white-space: nowrap; }
-
-    .content { padding: 14px; width: 100%; max-width: 1180px; margin: 0 auto; }
-    .tab-panel { display: none; }
-    .tab-panel.active { display: block; }
-
-    /* BANNER VERMELHO */
-    .banner {
-      background: linear-gradient(135deg, #c81e1e 0%, #9b1c1c 100%);
-      color: #fff; border-radius: var(--radius);
-      padding: 16px 18px; margin-bottom: 14px;
-      display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
-    }
-    .banner-head { display: flex; align-items: flex-start; gap: 12px; }
-    .banner-icon {
-      width: 36px; height: 36px; border-radius: 8px;
-      background: rgba(255,255,255,0.16);
-      display: flex; align-items: center; justify-content: center;
-      font-size: 1.1rem; flex-shrink: 0;
-    }
-    .banner h1 { font-size: 1.12rem; font-weight: 800; margin-bottom: 2px; }
-    .banner p { font-size: 0.8rem; opacity: 0.92; }
-    .banner .btn { margin-top: 10px; }
-    .banner-date {
-      background: #fff; color: var(--text); border-radius: 8px;
-      padding: 6px 10px; font-size: 0.78rem; font-weight: 600;
-    }
-
-    /* BOTÕES */
-    .btn {
-      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
-      border: none; border-radius: 8px; padding: 8px 13px;
-      font-family: inherit; font-size: 0.8rem; font-weight: 600; cursor: pointer;
-    }
-    .btn-primary { background: var(--primary); color: #fff; }
-    .btn-primary:hover { background: var(--primary-dark); }
-    .btn-light { background: #fff; color: var(--text); }
-    .btn-ghost { background: #f3f4f6; color: #374151; }
-    .btn-block { width: 100%; padding: 11px; }
-
-    /* KPI / DASHBOARD */
-    .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; margin-bottom: 14px; }
-    .kpi { background: #fff; border: 1px solid var(--border); border-radius: var(--radius); padding: 14px; }
-    .kpi span { font-size: 0.74rem; color: var(--muted); display: block; }
-    .kpi strong { font-size: 1.3rem; font-weight: 800; }
-    .kpi small { font-size: 0.72rem; color: var(--success); font-weight: 600; }
-
-    .dash-grid { display: grid; grid-template-columns: 1.4fr 1fr; gap: 14px; }
-    .card { background: #fff; border: 1px solid var(--border); border-radius: var(--radius); padding: 16px; margin-bottom: 14px; }
-    .card-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 12px; flex-wrap: wrap; }
-
-    /* TABELA */
-    .table-card { background: #fff; border: 1px solid var(--border); border-radius: var(--radius); overflow-x: auto; }
-    table { width: 100%; border-collapse: collapse; min-width: 580px; }
-    th {
-      text-align: left; font-size: 0.68rem; font-weight: 700;
-      text-transform: uppercase; letter-spacing: 0.04em;
-      color: var(--muted); padding: 11px 12px; border-bottom: 1px solid var(--border);
-      background: #fafafa;
-    }
-    td { padding: 11px 12px; border-bottom: 1px solid #f1f5f9; vertical-align: middle; font-size: 0.82rem; }
-    tr:last-child td { border-bottom: none; }
-    .thumb { width: 46px; height: 46px; border-radius: 8px; object-fit: cover; background: #f3f4f6; }
-    .dish-name { font-weight: 700; color: var(--text); }
-    .dish-desc { color: var(--muted); font-size: 0.76rem; line-height: 1.3; max-width: 240px; }
-    .price-cell { font-weight: 700; white-space: nowrap; }
-
-    .status-wrap { display: inline-flex; align-items: center; gap: 6px; }
-    .switch { position: relative; display: inline-block; width: 36px; height: 20px; }
+    :root { --sidebar-bg: #171717; --sidebar-hover: #262626; --red: #d91424; --red-dark: #b30e1c; --bg: #f3f4f6; --card: #ffffff; --text: #1f2937; --muted: #6b7280; --border: #e5e7eb; --green: #16a34a; --yellow: #eab308; --blue: #2563eb; --purple: #7c3aed; }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Inter', sans-serif; }
+    body { background: var(--bg); color: var(--text); display: flex; min-height: 100vh; overflow-x: hidden; }
+    .sidebar { width: 250px; background: var(--sidebar-bg); color: #fff; display: flex; flex-direction: column; position: fixed; inset: 0 auto 0 0; z-index: 100; transition: transform 0.25s ease; }
+    .brand { padding: 18px 14px; text-align: center; border-bottom: 1px solid #2b2b2b; }
+    .brand-logo { width: 58px; height: 58px; border-radius: 50%; margin: 0 auto 8px; overflow: hidden; border: 2px solid #facc15; cursor: pointer; }
+    .brand-logo img { width: 100%; height: 100%; object-fit: cover; }
+    .brand h2 { font-size: 15px; font-weight: 800; color: #facc15; }
+    .nav { padding: 10px; flex: 1; overflow-y: auto; }
+    .nav-item { display: flex; align-items: center; gap: 11px; padding: 10px 13px; border-radius: 8px; color: #d1d5db; font-size: 13.5px; font-weight: 500; margin-bottom: 4px; cursor: pointer; }
+    .nav-item:hover { background: var(--sidebar-hover); color: #fff; }
+    .nav-item.active { background: var(--red); color: #fff; font-weight: 600; }
+    .badge-count { margin-left: auto; background: var(--red); color: #fff; font-size: 11px; font-weight: 800; padding: 2px 7px; border-radius: 999px; }
+    .nav-item.active .badge-count { background: #fff; color: var(--red); }
+    .main { flex: 1; margin-left: 250px; display: flex; flex-direction: column; min-width: 0; }
+    .topbar { height: 64px; background: var(--card); border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; padding: 0 22px; position: sticky; top: 0; z-index: 50; }
+    .menu-toggle { display: none; background: none; border: none; font-size: 20px; cursor: pointer; }
+    .content { padding: 22px; max-width: 1320px; width: 100%; margin: 0 auto; }
+    .section { display: none; }
+    .section.active { display: block; }
+    .hero-red { background: linear-gradient(100deg, var(--red), var(--red-dark)); color: #fff; border-radius: 14px; padding: 20px 22px; display: flex; align-items: center; justify-content: space-between; gap: 14px; margin-bottom: 18px; flex-wrap: wrap; }
+    .btn { border: none; border-radius: 8px; padding: 9px 14px; font-size: 13px; font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; gap: 7px; }
+    .btn-green { background: var(--green); color: #fff; }
+    .btn-red { background: var(--red); color: #fff; }
+    .btn-blue { background: var(--blue); color: #fff; }
+    .btn-light { background: #fff; color: var(--text); border: 1px solid var(--border); }
+    .btn-sm { padding: 6px 9px; font-size: 12px; }
+    .kpi-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-bottom: 18px; }
+    .kpi-card { background: var(--card); border-radius: 12px; padding: 16px; display: flex; align-items: center; gap: 12px; border: 1px solid var(--border); }
+    .kpi-icon { width: 46px; height: 46px; border-radius: 12px; display: grid; place-items: center; font-size: 19px; color: #fff; }
+    .kpi-label { font-size: 12px; color: var(--muted); font-weight: 600; }
+    .kpi-value { font-size: 21px; font-weight: 800; margin-top: 2px; }
+    .card { background: var(--card); border-radius: 12px; padding: 18px; border: 1px solid var(--border); margin-bottom: 16px; }
+    .card-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; gap: 10px; flex-wrap: wrap; }
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; min-width: 680px; }
+    th, td { padding: 11px 10px; text-align: left; border-bottom: 1px solid var(--border); font-size: 13px; }
+    th { font-size: 11.5px; text-transform: uppercase; color: var(--muted); background: #f9fafb; }
+    .dish-img { width: 56px; height: 42px; object-fit: cover; border-radius: 8px; }
+    .pill { display: inline-block; padding: 3px 10px; border-radius: 999px; font-size: 11.5px; font-weight: 700; }
+    .pill-green { background: #dcfce7; color: #15803d; }
+    .pill-yellow { background: #fef9c3; color: #a16207; }
+    .pill-red { background: #fee2e2; color: #b91c1c; }
+    .switch { position: relative; display: inline-block; width: 42px; height: 22px; }
     .switch input { opacity: 0; width: 0; height: 0; }
-    .slider { position: absolute; cursor: pointer; inset: 0; background: #d1d5db; border-radius: 999px; transition: .2s; }
-    .slider:before { content: ""; position: absolute; height: 14px; width: 14px; left: 3px; bottom: 3px; background: #fff; border-radius: 50%; transition: .2s; }
-    input:checked + .slider { background: var(--success); }
-    input:checked + .slider:before { transform: translateX(16px); }
-    .status-label { font-size: 0.72rem; font-weight: 700; }
-    .status-label.on { color: var(--success); }
-    .status-label.off { color: var(--danger); }
-
-    .icon-actions { display: flex; flex-direction: column; gap: 5px; }
-    .icon-btn {
-      width: 28px; height: 28px; border-radius: 7px; border: none;
-      color: #fff; cursor: pointer; font-size: 0.82rem;
-      display: inline-flex; align-items: center; justify-content: center;
-    }
-    .btn-edit { background: #1d4ed8; }
-    .btn-del { background: #dc2626; }
-
-    .pill-status { padding: 3px 8px; border-radius: 999px; font-size: 0.72rem; font-weight: 700; }
-    .pill-pending { background: #fef3c7; color: #92400e; }
-    .pill-prep { background: #dbeafe; color: #1d4ed8; }
-    .pill-done { background: var(--success-bg); color: #15803d; }
-
-    /* MODAL */
-    .modal-backdrop {
-      display: none; position: fixed; inset: 0;
-      background: rgba(0,0,0,0.55); z-index: 60;
-      align-items: center; justify-content: center; padding: 16px;
-    }
-    .modal-backdrop.open { display: flex; }
-    .modal {
-      width: 100%; max-width: 480px; background: #fff;
-      border-radius: 14px; padding: 20px; max-height: 90vh; overflow-y: auto;
-    }
-    .modal-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
-    .close-btn { border: none; background: transparent; font-size: 1.2rem; cursor: pointer; }
-
-    #login-error { color: var(--danger); font-size: 0.82rem; font-weight: 600; margin-top: 10px; min-height: 18px; }
-    #toast {
-      position: fixed; bottom: 18px; right: 18px; background: #141416; color: #fff;
-      padding: 10px 15px; border-radius: 9px; font-size: 0.82rem; font-weight: 600;
-      opacity: 0; transform: translateY(8px); transition: .2s; z-index: 90; pointer-events: none;
-    }
-    #toast.show { opacity: 1; transform: translateY(0); }
-    .empty { text-align: center; padding: 24px; color: var(--muted); font-size: 0.86rem; }
-
-    @media (max-width: 820px) {
-      .sidebar { transform: translateX(-100%); }
-      .sidebar.open { transform: translateX(0); }
-      .overlay.open { display: block; }
-      .main { margin-left: 0; width: 100%; }
-      .menu-btn { display: inline-flex; align-items: center; justify-content: center; }
-      .dash-grid { grid-template-columns: 1fr; }
-    }
+    .slider { position: absolute; cursor: pointer; inset: 0; background: #cbd5e1; transition: 0.25s; border-radius: 999px; }
+    .slider:before { position: absolute; content: ""; height: 16px; width: 16px; left: 3px; bottom: 3px; background: #fff; transition: 0.25s; border-radius: 50%; }
+    input:checked + .slider { background: var(--green); }
+    input:checked + .slider:before { transform: translateX(20px); }
+    .form-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
+    .form-group { display: flex; flex-direction: column; gap: 5px; }
+    .form-group.full { grid-column: 1 / -1; }
+    input, select, textarea { padding: 9px 12px; border: 1px solid var(--border); border-radius: 8px; font-size: 13.5px; background: #fff; }
+    .modal-backdrop { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.55); z-index: 200; place-items: center; padding: 16px; overflow-y: auto; }
+    .modal-backdrop.open { display: grid; }
+    .modal { background: #fff; border-radius: 14px; width: 100%; max-width: 500px; padding: 20px; max-height: 92vh; overflow-y: auto; }
+    .toast { position: fixed; bottom: 20px; right: 20px; background: #111827; color: #fff; padding: 12px 18px; border-radius: 10px; font-size: 13.5px; font-weight: 600; display: none; z-index: 300; }
+    .sidebar-overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.45); z-index: 90; }
+    @media (max-width: 1024px) { .kpi-grid { grid-template-columns: repeat(2, 1fr); } }
+    @media (max-width: 768px) { .sidebar { transform: translateX(-100%); } .sidebar.open { transform: translateX(0); } .sidebar-overlay.open { display: block; } .main { margin-left: 0; } .menu-toggle { display: inline-block; } .form-grid { grid-template-columns: 1fr; } }
   </style>
 </head>
 <body>
+  <div class="sidebar-overlay" id="overlay" onclick="toggleSidebar(false)"></div>
+  <input type="file" id="logoFileInput" accept="image/*" style="display:none;" onchange="handleLogoUpload(event)">
 
-  <!-- LOGIN -->
-  <section id="login-screen">
-    <div class="login-card">
-      <div class="login-badge">🍽️</div>
-      <h1>Restaurante Sabor Caseiro</h1>
-      <p>Acesso ao Painel Administrativo</p>
-      <form id="login-form">
-        <div class="field">
-          <label for="login-email">E-mail do ADM</label>
-          <input id="login-email" type="email" placeholder="admin@saborcaseiro.com" required autocomplete="username" />
-        </div>
-        <div class="field">
-          <label for="login-password">Senha</label>
-          <input id="login-password" type="password" placeholder="••••••••" required autocomplete="current-password" />
-        </div>
-        <button type="submit" class="btn btn-primary btn-block">Entrar</button>
-        <div id="login-error"></div>
-      </form>
+  <aside class="sidebar" id="sidebar">
+    <div class="brand">
+      <div class="brand-logo" onclick="document.getElementById('logoFileInput').click()"><img id="sidebarLogoImg" src="food.png" alt="Logo"></div>
+      <h2 id="sidebarName">Restaurante Sabor Caseiro</h2>
     </div>
-  </section>
+    <nav class="nav">
+      <a class="nav-item active" data-target="dashboard"><i class="fa-solid fa-house"></i> Dashboard</a>
+      <a class="nav-item" data-target="cardapio"><i class="fa-solid fa-book-open"></i> Cardápio</a>
+      <a class="nav-item" data-target="pedidos"><i class="fa-solid fa-receipt"></i> Pedidos <span class="badge-count" id="navOrderCount">0</span></a>
+      <a class="nav-item" data-target="entregues"><i class="fa-solid fa-circle-check"></i> Finalizados / Entregues</a>
+      <a class="nav-item" data-target="clientes"><i class="fa-solid fa-users"></i> Clientes</a>
+      <a class="nav-item" data-target="avaliacoes"><i class="fa-solid fa-star"></i> Avaliações</a>
+      <a class="nav-item" data-target="relatorios"><i class="fa-solid fa-chart-column"></i> Relatórios</a>
+      <a class="nav-item" data-target="configuracoes"><i class="fa-solid fa-gear"></i> Configurações</a>
+    </nav>
+  </aside>
 
-  <!-- APP -->
-  <div id="app-screen">
-    <div class="overlay" id="overlay"></div>
-    <div class="layout">
-      <aside class="sidebar" id="sidebar">
-        <div class="sidebar-brand">
-          <div class="brand-circle">🍽️</div>
-          <h2>Restaurante<br>Sabor Caseiro</h2>
-        </div>
-        <nav class="nav">
-          <button class="nav-btn" data-tab="dashboard"><span class="left">🏠 Dashboard</span></button>
-          <button class="nav-btn active" data-tab="cardapio"><span class="left">📖 Cardápio</span></button>
-          <button class="nav-btn" data-tab="pedidos"><span class="left">📦 Pedidos</span><span class="nav-badge" id="badge-orders">0</span></button>
-          <button class="nav-btn" data-tab="clientes"><span class="left">👥 Clientes</span></button>
-          <button class="nav-btn" data-tab="avaliacoes"><span class="left">⭐ Avaliações</span></button>
-          <button class="nav-btn" data-tab="relatorios"><span class="left">📊 Relatórios</span></button>
-          <button class="nav-btn" data-tab="config"><span class="left">⚙️ Configurações</span></button>
-          <button class="nav-btn" data-tab="perfil"><span class="left">👤 Perfil Admin</span></button>
-        </nav>
-        <div class="sidebar-footer">
-          <button class="nav-btn" id="btn-logout"><span class="left">↪ Sair</span></button>
-        </div>
-      </aside>
-
-      <div class="main">
-        <header class="topbar">
-          <div class="topbar-left">
-            <button class="menu-btn" id="menu-btn" aria-label="Menu">☰</button>
-            <div class="page-title" id="page-title">Cardápio</div>
-          </div>
-          <div class="topbar-right">
-            <span class="online-pill">● Sistema Online</span>
-            <span class="admin-chip">👤 Admin</span>
-          </div>
-        </header>
-
-        <main class="content">
-          <!-- DASHBOARD -->
-          <section class="tab-panel" id="tab-dashboard">
-            <div class="banner">
-              <div class="banner-head">
-                <div class="banner-icon">🏠</div>
-                <div>
-                  <h1>Bem-vindo, Admin!</h1>
-                  <p>Aqui está um resumo do seu restaurante hoje.</p>
-                </div>
-              </div>
-            </div>
-            <div class="kpi-grid">
-              <div class="kpi"><span>Pedidos Ativos</span><strong id="kpi-orders">0</strong><small>Tempo real</small></div>
-              <div class="kpi"><span>Pratos no Cardápio</span><strong id="kpi-dishes">0</strong><small>Sincronizado</small></div>
-              <div class="kpi"><span>Finalizados</span><strong id="kpi-done">0</strong><small>Entregues</small></div>
-              <div class="kpi"><span>Faturamento</span><strong id="kpi-total">R$ 0,00</strong><small>Acumulado</small></div>
-            </div>
-            <div class="dash-grid">
-              <div class="card">
-                <div class="card-head"><strong>Vendas Recentes</strong></div>
-                <canvas id="sales-chart" height="160" style="width:100%;"></canvas>
-              </div>
-              <div class="card">
-                <div class="card-head"><strong>Cardápio do Dia</strong><span class="pill-status pill-done">Ativo</span></div>
-                <div id="dash-menu-preview" style="font-size:0.84rem;color:#374151;">Carregando...</div>
-              </div>
-            </div>
-          </section>
-
-          <!-- CARDÁPIO -->
-          <section class="tab-panel active" id="tab-cardapio">
-            <div class="banner">
-              <div class="banner-head">
-                <div class="banner-icon">🍽️</div>
-                <div>
-                  <h1>Gerenciar Cardápio do Dia</h1>
-                  <p>Atualize pratos, valores ou marque como esgotado para pausar no cardápio dos clientes.</p>
-                  <button class="btn btn-light" id="btn-open-modal">+ Adicionar Prato</button>
-                </div>
-              </div>
-              <div class="banner-date" id="today-date"></div>
-            </div>
-
-            <div class="table-card">
-              <table>
-                <thead>
-                  <tr>
-                    <th>Foto</th>
-                    <th>Prato</th>
-                    <th>Descrição / Guarnição</th>
-                    <th>Valor (R$)</th>
-                    <th>Status</th>
-                    <th>Ações</th>
-                  </tr>
-                </thead>
-                <tbody id="menu-tbody">
-                  <tr><td colspan="6" class="empty">Carregando pratos...</td></tr>
-                </tbody>
-              </table>
-            </div>
-          </section>
-
-          <!-- PEDIDOS -->
-          <section class="tab-panel" id="tab-pedidos">
-            <div class="banner">
-              <div class="banner-head">
-                <div class="banner-icon">📦</div>
-                <div>
-                  <h1>Pedidos Recebidos</h1>
-                  <p>Acompanhe e gerencie os pedidos dos clientes.</p>
-                </div>
-              </div>
-              <div style="display:flex;gap:8px;">
-                <select id="order-filter" style="padding:6px 10px;border-radius:8px;border:none;font-size:0.8rem;">
-                  <option value="todos">Todos</option>
-                  <option value="pendente">Pendente</option>
-                  <option value="preparo">Em preparo</option>
-                  <option value="finalizado">Finalizado</option>
-                </select>
-              </div>
-            </div>
-            <div class="table-card">
-              <table>
-                <thead>
-                  <tr>
-                    <th>Cliente</th>
-                    <th>Itens</th>
-                    <th>Total</th>
-                    <th>Pagamento</th>
-                    <th>Status</th>
-                    <th>Ações</th>
-                  </tr>
-                </thead>
-                <tbody id="orders-tbody">
-                  <tr><td colspan="6" class="empty">Nenhum pedido no momento.</td></tr>
-                </tbody>
-              </table>
-            </div>
-          </section>
-
-          <!-- CLIENTES -->
-          <section class="tab-panel" id="tab-clientes">
-            <div class="banner">
-              <div class="banner-head">
-                <div class="banner-icon">👥</div>
-                <div>
-                  <h1>Clientes Cadastrados</h1>
-                  <p>Gerencie os clientes do seu restaurante.</p>
-                </div>
-              </div>
-              <input id="client-search" type="text" placeholder="Buscar cliente..." style="padding:7px 12px;border-radius:8px;border:none;font-size:0.82rem;" />
-            </div>
-            <div class="table-card">
-              <table>
-                <thead>
-                  <tr><th>Nome</th><th>Telefone</th><th>Último Pedido</th><th>Status</th></tr>
-                </thead>
-                <tbody id="clients-tbody">
-                  <tr><td colspan="4" class="empty">Nenhum cliente registrado.</td></tr>
-                </tbody>
-              </table>
-            </div>
-          </section>
-
-          <!-- AVALIAÇÕES -->
-          <section class="tab-panel" id="tab-avaliacoes">
-            <div class="banner">
-              <div class="banner-head">
-                <div class="banner-icon">⭐</div>
-                <div>
-                  <h1>Avaliações dos Clientes</h1>
-                  <p>Veja o que seus clientes estão dizendo.</p>
-                </div>
-              </div>
-            </div>
-            <div class="card" id="reviews-box">
-              <div class="empty">Nenhuma avaliação registrada ainda.</div>
-            </div>
-          </section>
-
-          <!-- RELATÓRIOS -->
-          <section class="tab-panel" id="tab-relatorios">
-            <div class="banner">
-              <div class="banner-head">
-                <div class="banner-icon">📊</div>
-                <div>
-                  <h1>Relatórios e Estatísticas</h1>
-                  <p>Acompanhe o desempenho do seu restaurante.</p>
-                </div>
-              </div>
-            </div>
-            <div class="kpi-grid">
-              <div class="kpi"><span>Total de Pedidos</span><strong id="rep-count">0</strong></div>
-              <div class="kpi"><span>Faturamento</span><strong id="rep-total">R$ 0,00</strong></div>
-              <div class="kpi"><span>Ticket Médio</span><strong id="rep-avg">R$ 0,00</strong></div>
-            </div>
-          </section>
-
-          <!-- CONFIGURAÇÕES -->
-          <section class="tab-panel" id="tab-config">
-            <div class="banner">
-              <div class="banner-head">
-                <div class="banner-icon">⚙️</div>
-                <div>
-                  <h1>Configurações do Sistema</h1>
-                  <p>Personalize as informações do seu restaurante.</p>
-                </div>
-              </div>
-            </div>
-            <div class="card">
-              <form id="config-form">
-                <div class="field">
-                  <label for="cfg-name">Nome do Restaurante</label>
-                  <input id="cfg-name" type="text" placeholder="Restaurante Sabor Caseiro" />
-                </div>
-                <div class="field">
-                  <label for="cfg-whatsapp">Telefone / WhatsApp</label>
-                  <input id="cfg-whatsapp" type="text" placeholder="5598985742880" />
-                </div>
-                <div class="field">
-                  <label for="cfg-open">Status da Loja</label>
-                  <select id="cfg-open">
-                    <option value="true">Aberta</option>
-                    <option value="false">Fechada</option>
-                  </select>
-                </div>
-                <button type="submit" class="btn btn-primary">Salvar Alterações</button>
-              </form>
-            </div>
-          </section>
-
-          <!-- PERFIL ADMIN -->
-          <section class="tab-panel" id="tab-perfil">
-            <div class="banner">
-              <div class="banner-head">
-                <div class="banner-icon">👤</div>
-                <div>
-                  <h1>Perfil do Administrador</h1>
-                  <p>Dados da sessão ativa no Firebase Authentication.</p>
-                </div>
-              </div>
-            </div>
-            <div class="card">
-              <p style="margin-bottom:8px;"><strong>E-mail:</strong> <span id="admin-email">-</span></p>
-              <p style="margin-bottom:14px;"><strong>Função:</strong> Administrador do Sistema</p>
-              <button class="btn btn-primary" id="btn-logout-profile">Sair do Painel</button>
-            </div>
-          </section>
-        </main>
+  <div class="main">
+    <header class="topbar">
+      <div style="display:flex;align-items:center;gap:12px;">
+        <button class="menu-toggle" onclick="toggleSidebar(true)"><i class="fa-solid fa-bars"></i></button>
+        <strong id="topbarTitle">Dashboard</strong>
       </div>
-    </div>
-  </div>
+      <span class="pill pill-green"><i class="fa-solid fa-cloud"></i> Firestore Online</span>
+    </header>
 
-  <!-- MODAL PRATO -->
-  <div class="modal-backdrop" id="dish-modal">
-    <div class="modal">
-      <div class="modal-head">
-        <h3 id="modal-title">Adicionar Prato</h3>
-        <button class="close-btn" id="close-modal">✕</button>
-      </div>
-      <form id="dish-form">
-        <input type="hidden" id="dish-id" />
-        <div class="field">
-          <label for="dish-name">Nome do Prato *</label>
-          <input id="dish-name" type="text" placeholder="Ex.: Cozidão" required />
-        </div>
-        <div class="field">
-          <label for="dish-category">Categoria</label>
-          <select id="dish-category">
-            <option value="prato">Prato</option>
-            <option value="bebida">Bebida</option>
-            <option value="sobremesa">Sobremesa</option>
+    <main class="content">
+      <section class="section active" id="dashboard">
+        <div class="hero-red">
+          <div><h1>Dashboard do Dia (Tempo Real)</h1><p>Faturamento e pedidos calculados diretamente das entregas e vendas de hoje.</p></div>
+          <select id="dashPeriod" onchange="renderDashboard()">
+            <option value="diario">Diário</option>
+            <option value="semanal">Semanal</option>
+            <option value="mensal">Mensal</option>
           </select>
         </div>
-        <div class="field">
-          <label for="dish-price">Valor (R$) *</label>
-          <input id="dish-price" type="number" step="0.01" min="0" placeholder="15.90" required />
+        <div class="kpi-grid">
+          <div class="kpi-card"><div class="kpi-icon" style="background:var(--red)"><i class="fa-solid fa-utensils"></i></div><div><div class="kpi-label">Pedidos Hoje</div><div class="kpi-value" id="kpiOrdersToday">0</div></div></div>
+          <div class="kpi-card"><div class="kpi-icon" style="background:var(--green)"><i class="fa-solid fa-sack-dollar"></i></div><div><div class="kpi-label">Faturamento Hoje</div><div class="kpi-value" id="kpiRevenueToday">R$ 0,00</div></div></div>
+          <div class="kpi-card"><div class="kpi-icon" style="background:var(--blue)"><i class="fa-solid fa-users"></i></div><div><div class="kpi-label">Clientes Ativos</div><div class="kpi-value" id="kpiActiveClients">0</div></div></div>
+          <div class="kpi-card"><div class="kpi-icon" style="background:var(--yellow)"><i class="fa-solid fa-star"></i></div><div><div class="kpi-label">Avaliação Média</div><div class="kpi-value" id="kpiAvgRating">0,0</div></div></div>
         </div>
-        <div class="field">
-          <label for="dish-desc">Descrição / Guarnição</label>
-          <textarea id="dish-desc" rows="2" placeholder="Arroz, feijão, carne..."></textarea>
+        <div class="card">
+          <div class="card-header"><strong id="dashChartTitle">Vendas — Diário</strong></div>
+          <canvas id="dashChart" height="105"></canvas>
         </div>
-        <div class="field">
-          <label for="dish-image">Foto (compressão automática)</label>
-          <input id="dish-image" type="file" accept="image/*" />
+      </section>
+
+      <section class="section" id="cardapio">
+        <div class="hero-red">
+          <div><h1>Cardápio e Bebidas</h1><p>Sincronizado com o Firestore para todos os clientes.</p></div>
+          <button class="btn btn-light" onclick="openDishModal('prato')"><i class="fa-solid fa-plus"></i> Novo Item</button>
         </div>
-        <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:14px;">
-          <button type="button" class="btn btn-ghost" id="cancel-modal">Cancelar</button>
-          <button type="submit" class="btn btn-primary">Salvar</button>
+        <div class="card"><div class="card-header"><strong>Pratos</strong></div><div class="table-wrap"><table><thead><tr><th>Foto</th><th>Nome</th><th>Descrição</th><th>Valor</th><th>Status</th><th>Ações</th></tr></thead><tbody id="menuTableBody"></tbody></table></div></div>
+        <div class="card"><div class="card-header"><strong>Bebidas</strong></div><div class="table-wrap"><table><thead><tr><th>Foto</th><th>Nome</th><th>Descrição</th><th>Valor</th><th>Status</th><th>Ações</th></tr></thead><tbody id="drinksTableBody"></tbody></table></div></div>
+      </section>
+
+      <section class="section" id="pedidos">
+        <div class="hero-red"><div><h1>Pedidos em Andamento</h1><p>Ao marcar como <strong>Entregue</strong>, o pedido sai daqui e vai para Finalizados/Entregues e Relatórios.</p></div></div>
+        <div class="card"><div class="table-wrap"><table><thead><tr><th>Código / Cliente</th><th>Itens</th><th>Total</th><th>Pagamento</th><th>Status</th><th>Ações</th></tr></thead><tbody id="ordersTableBody"></tbody></table></div></div>
+      </section>
+
+      <section class="section" id="entregues">
+        <div class="hero-red"><div><h1>Pedidos Finalizados / Entregues</h1><p>Histórico de entregas concluídas que compõem os relatórios.</p></div></div>
+        <div class="card"><div class="table-wrap"><table><thead><tr><th>Código / Cliente</th><th>Itens</th><th>Total</th><th>Entregue em</th></tr></thead><tbody id="deliveredTableBody"></tbody></table></div></div>
+      </section>
+
+      <section class="section" id="clientes">
+        <div class="hero-red"><div><h1>Clientes Cadastrados e Ativos</h1><p>Apenas clientes com cadastro ativo no Firestore.</p></div></div>
+        <div class="card"><div class="table-wrap"><table><thead><tr><th>Nome</th><th>Telefone</th><th>Pedidos</th><th>Status</th></tr></thead><tbody id="clientsTableBody"></tbody></table></div></div>
+      </section>
+
+      <section class="section" id="avaliacoes">
+        <div class="hero-red"><div><h1>Avaliações dos Clientes</h1><p>Feedback enviado após os pedidos.</p></div></div>
+        <div class="card"><div class="table-wrap"><table><thead><tr><th>Pedido</th><th>Cliente</th><th>Nota</th><th>Comentário</th></tr></thead><tbody id="reviewsTableBody"></tbody></table></div></div>
+      </section>
+
+      <section class="section" id="relatorios">
+        <div class="hero-red"><div><h1>Relatórios (Diário, Semanal e Mensal)</h1><p>Calculados com base nos pedidos entregues.</p></div></div>
+        <div class="kpi-grid" style="grid-template-columns:repeat(3,1fr);">
+          <div class="kpi-card"><div class="kpi-icon" style="background:var(--green)"><i class="fa-solid fa-calendar-day"></i></div><div><div class="kpi-label">Diário (Entregues)</div><div class="kpi-value" id="repDaily">R$ 0,00</div></div></div>
+          <div class="kpi-card"><div class="kpi-icon" style="background:var(--blue)"><i class="fa-solid fa-calendar-week"></i></div><div><div class="kpi-label">Semanal (Entregues)</div><div class="kpi-value" id="repWeekly">R$ 0,00</div></div></div>
+          <div class="kpi-card"><div class="kpi-icon" style="background:var(--purple)"><i class="fa-solid fa-calendar"></i></div><div><div class="kpi-label">Mensal (Entregues)</div><div class="kpi-value" id="repMonthly">R$ 0,00</div></div></div>
+        </div>
+      </section>
+
+      <section class="section" id="configuracoes">
+        <div class="hero-red"><div><h1>Configurações</h1><p>Salvas em <code>config/store</code> no Firestore.</p></div></div>
+        <div class="card">
+          <form onsubmit="saveConfig(event)" class="form-grid">
+            <div class="form-group"><label>Nome</label><input id="cfgName" required></div>
+            <div class="form-group"><label>Telefone / WhatsApp</label><input id="cfgPhone" required></div>
+            <div class="form-group full"><label>Endereço</label><input id="cfgAddress" required></div>
+            <div class="form-group"><label>Taxa Entrega (R$)</label><input type="number" step="0.50" id="cfgFee" required></div>
+            <div class="form-group"><label>Chave Pix</label><input id="cfgPix"></div>
+            <div class="form-group full" style="align-items:flex-end;"><button class="btn btn-red" type="submit">Salvar no Firestore</button></div>
+          </form>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div class="modal-backdrop" id="dishModal">
+    <div class="modal">
+      <div class="card-header"><strong id="modalTitle">Adicionar Item</strong><button class="btn btn-light btn-sm" onclick="closeDishModal()">X</button></div>
+      <form onsubmit="saveDish(event)" class="form-grid">
+        <input type="hidden" id="dishId">
+        <div class="form-group"><label>Categoria</label><select id="dishCategory"><option value="prato">Prato</option><option value="bebida">Bebida</option></select></div>
+        <div class="form-group"><label>Promoção</label><input id="dishPromo" placeholder="-10%"></div>
+        <div class="form-group full"><label>Nome</label><input id="dishName" required></div>
+        <div class="form-group full"><label>Descrição</label><textarea id="dishDesc" rows="2" required></textarea></div>
+        <div class="form-group"><label>Valor (R$)</label><input type="number" step="0.10" id="dishPrice" required></div>
+        <div class="form-group full">
+          <label>Foto do armazenamento interno</label>
+          <input type="file" id="dishImgFile" accept="image/*" onchange="handleDishImageFile(event)">
+          <input id="dishImgUrl" placeholder="Ou cole uma URL https://..." oninput="handleDishUrlInput()">
+          <img id="dishPreview" src="" alt="Prévia" style="display:none;width:96px;height:72px;object-fit:cover;border-radius:8px;margin-top:6px;border:1px solid var(--border);">
+        </div>
+        <div class="form-group full" style="flex-direction:row;justify-content:flex-end;gap:8px;">
+          <button type="button" class="btn btn-light" onclick="closeDishModal()">Cancelar</button>
+          <button type="submit" class="btn btn-green">Salvar</button>
         </div>
       </form>
     </div>
   </div>
 
-  <div id="toast"></div>
+  <div class="toast" id="toast"></div>
 
   <script type="module">
-    import { auth, db } from "./firebase-config.js";
-    import { onAuthStateChanged, signInWithEmailAndPassword, signOut } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-auth.js";
-    import { collection, doc, addDoc, setDoc, updateDoc, deleteDoc, getDoc, onSnapshot, serverTimestamp } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-firestore.js";
+    import { db } from "./firebase-config.js";
+    import {
+      collection, doc, setDoc, addDoc, updateDoc, deleteDoc,
+      onSnapshot, query, orderBy, serverTimestamp
+    } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-firestore.js";
 
-    const $ = (id) => document.getElementById(id);
-    const fmtBRL = (v) => Number(v || 0).toLocaleString("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    let catalog = [];
+    let orders = [];
+    let clients = [];
+    let reviews = [];
+    let config = { name: 'Restaurante Sabor Caseiro', phone: '(98) 98574-2880', address: 'Cid. Operária - São Luís/MA', fee: 5, pix: '', logo: 'food.png' };
+    let dashChart = null;
+    let dishImageData = '';
 
-    $("today-date").textContent = new Date().toLocaleDateString("pt-BR");
+    const fmt = v => 'R$ ' + Number(v || 0).toFixed(2).replace('.', ',');
+    const showToast = msg => { const t = document.getElementById('toast'); t.textContent = msg; t.style.display = 'block'; clearTimeout(window._t); window._t = setTimeout(() => t.style.display = 'none', 2500); };
+    const toDate = ts => ts?.toDate ? ts.toDate() : (ts ? new Date(ts) : null);
 
-    let currentImg = "";
-    let allOrders = [];
-    let unsubMenu = null;
-    let unsubOrders = null;
-
-    function toast(msg) {
-      const t = $("toast");
-      t.textContent = msg;
-      t.classList.add("show");
-      setTimeout(() => t.classList.remove("show"), 2400);
-    }
-
-    const titles = {
-      dashboard: "Dashboard",
-      cardapio: "Cardápio",
-      pedidos: "Pedidos",
-      clientes: "Clientes",
-      avaliacoes: "Avaliações",
-      relatorios: "Relatórios",
-      config: "Configurações",
-      perfil: "Perfil Admin"
-    };
-
-    document.querySelectorAll(".nav-btn[data-tab]").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        const tab = btn.dataset.tab;
-        document.querySelectorAll(".nav-btn[data-tab]").forEach((b) => b.classList.toggle("active", b === btn));
-        document.querySelectorAll(".tab-panel").forEach((p) => p.classList.toggle("active", p.id === `tab-${tab}`));
-        $("page-title").textContent = titles[tab] || "Painel ADM";
-        $("sidebar").classList.remove("open");
-        $("overlay").classList.remove("open");
+    document.querySelectorAll('.nav-item[data-target]').forEach(el => {
+      el.addEventListener('click', () => {
+        document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+        document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+        document.getElementById(el.dataset.target).classList.add('active');
+        el.classList.add('active');
+        document.getElementById('topbarTitle').textContent = el.textContent.replace(/\d+/g, '').trim();
+        toggleSidebar(false);
       });
     });
+    window.toggleSidebar = open => { document.getElementById('sidebar').classList.toggle('open', open); document.getElementById('overlay').classList.toggle('open', open); };
 
-    $("menu-btn").addEventListener("click", () => {
-      $("sidebar").classList.toggle("open");
-      $("overlay").classList.toggle("open");
-    });
-    $("overlay").addEventListener("click", () => {
-      $("sidebar").classList.remove("open");
-      $("overlay").classList.remove("open");
-    });
-
-    function openModal(item = null) {
-      $("dish-form").reset();
-      $("dish-id").value = item?.id || "";
-      $("dish-name").value = item?.name || "";
-      $("dish-category").value = item?.category || "prato";
-      $("dish-price").value = item?.price ?? "";
-      $("dish-desc").value = item?.description || "";
-      currentImg = item?.image || "";
-      $("modal-title").textContent = item ? `Editar: ${item.name}` : "Adicionar Prato";
-      $("dish-modal").classList.add("open");
+    function setDishPreview(src) {
+      const prev = document.getElementById('dishPreview');
+      if (src) {
+        prev.src = src;
+        prev.style.display = 'block';
+      } else {
+        prev.src = '';
+        prev.style.display = 'none';
+      }
     }
-    function closeModal() { $("dish-modal").classList.remove("open"); }
 
-    $("btn-open-modal").addEventListener("click", () => openModal());
-    $("close-modal").addEventListener("click", closeModal);
-    $("cancel-modal").addEventListener("click", closeModal);
+    function compressImageToDataUrl(file, maxWidth = 640, quality = 0.72) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => {
+          const img = new Image();
+          img.onload = () => {
+            const scale = Math.min(1, maxWidth / img.width);
+            const canvas = document.createElement('canvas');
+            canvas.width = Math.round(img.width * scale);
+            canvas.height = Math.round(img.height * scale);
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+            resolve(canvas.toDataURL('image/jpeg', quality));
+          };
+          img.onerror = reject;
+          img.src = reader.result;
+        };
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+    }
 
-    $("dish-image").addEventListener("change", (e) => {
+    window.handleDishImageFile = async e => {
       const file = e.target.files?.[0];
       if (!file) return;
-      const reader = new FileReader();
-      reader.onload = (ev) => {
-        const img = new Image();
-        img.onload = () => {
-          const canvas = document.createElement("canvas");
-          const max = 500;
-          let w = img.width, h = img.height;
-          if (w > max || h > max) {
-            if (w > h) { h = Math.round((h * max) / w); w = max; }
-            else { w = Math.round((w * max) / h); h = max; }
-          }
-          canvas.width = w; canvas.height = h;
-          canvas.getContext("2d").drawImage(img, 0, 0, w, h);
-          currentImg = canvas.toDataURL("image/jpeg", 0.72);
-          toast("Foto pronta!");
-        };
-        img.src = ev.target.result;
-      };
-      reader.readAsDataURL(file);
-    });
-
-    $("login-form").addEventListener("submit", async (e) => {
-      e.preventDefault();
-      $("login-error").textContent = "";
       try {
-        await signInWithEmailAndPassword(auth, $("login-email").value.trim(), $("login-password").value);
-      } catch (err) {
-        $("login-error").textContent = `Falha no login: ${err.code || err.message}`;
+        dishImageData = await compressImageToDataUrl(file);
+        document.getElementById('dishImgUrl').value = '';
+        setDishPreview(dishImageData);
+        showToast('Foto carregada e comprimida!');
+      } catch {
+        showToast('Não foi possível ler essa imagem.');
       }
-    });
-
-    $("btn-logout").addEventListener("click", () => signOut(auth));
-    $("btn-logout-profile").addEventListener("click", () => signOut(auth));
-
-    $("dish-form").addEventListener("submit", async (e) => {
-      e.preventDefault();
-      const id = $("dish-id").value;
-      const payload = {
-        name: $("dish-name").value.trim(),
-        category: $("dish-category").value,
-        price: Number($("dish-price").value),
-        description: $("dish-desc").value.trim(),
-        updatedAt: serverTimestamp()
-      };
-      if (currentImg) payload.image = currentImg;
-
-      try {
-        if (id) {
-          await updateDoc(doc(db, "menu_items", id), payload);
-          toast("Prato atualizado!");
-        } else {
-          payload.active = true;
-          payload.createdAt = serverTimestamp();
-          await addDoc(collection(db, "menu_items"), payload);
-          toast("Prato adicionado!");
-        }
-        closeModal();
-      } catch (err) {
-        toast("Erro: " + (err.code || err.message));
-      }
-    });
-
-    $("config-form").addEventListener("submit", async (e) => {
-      e.preventDefault();
-      await setDoc(doc(db, "config", "store"), {
-        name: $("cfg-name").value.trim() || "Restaurante Sabor Caseiro",
-        whatsapp: $("cfg-whatsapp").value.trim() || "5598985742880",
-        open: $("cfg-open").value === "true",
-        updatedAt: serverTimestamp()
-      }, { merge: true });
-      toast("Configurações salvas!");
-    });
-
-    function drawMiniChart(values) {
-      const c = $("sales-chart");
-      if (!c) return;
-      const ctx = c.getContext("2d");
-      const w = c.width = c.parentElement.clientWidth - 32 || 300;
-      const h = c.height = 150;
-      ctx.clearRect(0, 0, w, h);
-      const max = Math.max(...values, 10);
-      ctx.strokeStyle = "#c81e1e";
-      ctx.lineWidth = 2.5;
-      ctx.beginPath();
-      values.forEach((v, i) => {
-        const x = (i / Math.max(values.length - 1, 1)) * (w - 24) + 12;
-        const y = h - ((v / max) * (h - 32) + 16);
-        if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
-      });
-      ctx.stroke();
-    }
-
-    function renderOrdersAndClients() {
-      const filter = $("order-filter").value;
-      const list = filter === "todos" ? allOrders : allOrders.filter((o) => (o.status || "pendente") === filter);
-      const tbody = $("orders-tbody");
-
-      if (!list.length) {
-        tbody.innerHTML = `<tr><td colspan="6" class="empty">Nenhum pedido encontrado.</td></tr>`;
-      } else {
-        tbody.innerHTML = list.map((o) => {
-          const st = o.status || "pendente";
-          const pill = st === "finalizado" || st === "entregue" ? "pill-done" : st === "preparo" ? "pill-prep" : "pill-pending";
-          const items = Array.isArray(o.items) ? o.items.map((i) => `${i.qty || 1}x ${i.name}`).join(", ") : (o.summary || "-");
-          return `
-            <tr>
-              <td><strong>${o.customerName || "Cliente"}</strong></td>
-              <td>${items}</td>
-              <td class="price-cell">R$ ${fmtBRL(o.total)}</td>
-              <td>${o.payment || "Pix"}</td>
-              <td><span class="pill-status ${pill}">${st}</span></td>
-              <td>
-                <button class="btn btn-ghost" onclick="setOrderStatus('${o.id}','preparo')">Preparar</button>
-                <button class="btn btn-primary" onclick="setOrderStatus('${o.id}','finalizado')">Finalizar</button>
-              </td>
-            </tr>
-          `;
-        }).join("");
-      }
-
-      const q = ($("client-search").value || "").toLowerCase();
-      const clients = allOrders.filter((o) => (o.customerName || "").toLowerCase().includes(q));
-      const cBody = $("clients-tbody");
-      cBody.innerHTML = clients.length
-        ? clients.map((o) => `<tr><td><strong>${o.customerName || "Cliente"}</strong></td><td>${o.phone || "-"}</td><td>R$ ${fmtBRL(o.total)}</td><td><span class="pill-status pill-done">Ativo</span></td></tr>`).join("")
-        : `<tr><td colspan="4" class="empty">Nenhum cliente encontrado.</td></tr>`;
-    }
-
-    window.setOrderStatus = async (id, status) => {
-      await updateDoc(doc(db, "orders", id), { status });
-      toast(`Status atualizado para ${status}.`);
     };
 
-    $("order-filter").addEventListener("change", renderOrdersAndClients);
-    $("client-search").addEventListener("input", renderOrdersAndClients);
+    window.handleDishUrlInput = () => {
+      const url = document.getElementById('dishImgUrl').value.trim();
+      if (url) {
+        dishImageData = '';
+        document.getElementById('dishImgFile').value = '';
+        setDishPreview(url);
+      } else if (!dishImageData) {
+        setDishPreview('');
+      }
+    };
 
-    function startListeners() {
-      if (unsubMenu) unsubMenu();
-      if (unsubOrders) unsubOrders();
-
-      getDoc(doc(db, "config", "store")).then((snap) => {
-        if (snap.exists()) {
-          const d = snap.data();
-          $("cfg-name").value = d.name || "";
-          $("cfg-whatsapp").value = d.whatsapp || "";
-          $("cfg-open").value = String(d.open !== false);
-        }
-      }).catch(() => {});
-
-      unsubMenu = onSnapshot(collection(db, "menu_items"), (snap) => {
-        const items = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
-        $("kpi-dishes").textContent = items.length;
-        $("dash-menu-preview").innerHTML = items.length
-          ? items.map((i) => `<div style="padding:5px 0;border-bottom:1px solid #f1f5f9;"><strong>${i.name}</strong> — R$ ${fmtBRL(i.price)}</div>`).join("")
-          : "Nenhum prato cadastrado.";
-
-        const tbody = $("menu-tbody");
-        if (!items.length) {
-          tbody.innerHTML = `<tr><td colspan="6" class="empty">Nenhum prato cadastrado.</td></tr>`;
-          return;
-        }
-        tbody.innerHTML = "";
-        items.forEach((item) => {
-          const isAvailable = item.active !== false;
-          const imgSrc = item.image || "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='46' height='46'><rect width='100%' height='100%' fill='%23f3f4f6'/><text x='50%' y='58%' font-size='20' text-anchor='middle'>🍲</text></svg>";
-          const tr = document.createElement("tr");
-          tr.innerHTML = `
-            <td><img class="thumb" src="${imgSrc}" alt="${item.name || ""}" /></td>
-            <td><div class="dish-name">${item.name || "Sem nome"}</div></td>
-            <td><div class="dish-desc">${item.description || "-"}</div></td>
-            <td class="price-cell">R$ ${fmtBRL(item.price)}</td>
-            <td>
-              <div class="status-wrap">
-                <label class="switch">
-                  <input type="checkbox" ${isAvailable ? "checked" : ""} />
-                  <span class="slider"></span>
-                </label>
-                <span class="status-label ${isAvailable ? "on" : "off"}">${isAvailable ? "Disponível" : "Esgotado"}</span>
-              </div>
-            </td>
-            <td>
-              <div class="icon-actions">
-                <button class="icon-btn btn-edit" title="Editar">✎</button>
-                <button class="icon-btn btn-del" title="Excluir">🗑</button>
-              </div>
-            </td>
-          `;
-          tr.querySelector('input[type="checkbox"]').onchange = async (ev) => {
-            await updateDoc(doc(db, "menu_items", item.id), { active: ev.target.checked });
-            toast(ev.target.checked ? "Marcado como disponível." : "Marcado como esgotado.");
-          };
-          tr.querySelector(".btn-edit").onclick = () => openModal(item);
-          tr.querySelector(".btn-del").onclick = async () => {
-            if (confirm(`Excluir "${item.name}"?`)) {
-              await deleteDoc(doc(db, "menu_items", item.id));
-              toast("Prato excluído.");
-            }
-          };
-          tbody.appendChild(tr);
-        });
-      });
-
-      unsubOrders = onSnapshot(collection(db, "orders"), (snap) => {
-        allOrders = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
-        const active = allOrders.filter((o) => o.status !== "entregue" && o.status !== "finalizado");
-        const done = allOrders.filter((o) => o.status === "entregue" || o.status === "finalizado");
-        const total = allOrders.reduce((s, o) => s + Number(o.total || 0), 0);
-        const avg = allOrders.length ? total / allOrders.length : 0;
-
-        $("badge-orders").textContent = active.length;
-        $("kpi-orders").textContent = active.length;
-        $("kpi-done").textContent = done.length;
-        $("kpi-total").textContent = `R$ ${fmtBRL(total)}`;
-        $("rep-count").textContent = allOrders.length;
-        $("rep-total").textContent = `R$ ${fmtBRL(total)}`;
-        $("rep-avg").textContent = `R$ ${fmtBRL(avg)}`;
-
-        drawMiniChart(allOrders.slice(-7).map((o) => Number(o.total || 0)));
-        renderOrdersAndClients();
-      });
+    function renderCatalog() {
+      const row = (list, cat) => list.map(d => `
+        <tr>
+          <td><img class="dish-img" src="${d.img || 'https://images.unsplash.com/photo-1546069901-ba9599a7e63c?auto=format&fit=crop&w=300&q=80'}"></td>
+          <td><strong>${d.name}</strong> ${d.promo ? `<span class="pill pill-green">${d.promo}</span>` : ''}</td>
+          <td>${d.desc || ''}</td>
+          <td><strong>${fmt(d.price)}</strong></td>
+          <td><label class="switch"><input type="checkbox" ${d.active !== false ? 'checked' : ''} onchange="window.toggleDish('${d.id}', this.checked)"><span class="slider"></span></label></td>
+          <td>
+            <button class="btn btn-blue btn-sm" onclick="window.editDish('${d.id}')"><i class="fa-solid fa-pen"></i></button>
+            <button class="btn btn-red btn-sm" onclick="window.deleteDish('${d.id}')"><i class="fa-solid fa-trash"></i></button>
+          </td>
+        </tr>`).join('');
+      document.getElementById('menuTableBody').innerHTML = row(catalog.filter(i => i.category !== 'bebida'), 'prato');
+      document.getElementById('drinksTableBody').innerHTML = row(catalog.filter(i => i.category === 'bebida'), 'bebida');
     }
 
-    onAuthStateChanged(auth, (user) => {
-      if (user) {
-        $("admin-email").textContent = user.email || "admin";
-        $("login-screen").style.display = "none";
-        $("app-screen").style.display = "block";
-        startListeners();
+    window.openDishModal = (cat = 'prato') => {
+      dishImageData = '';
+      document.getElementById('dishId').value = '';
+      document.getElementById('dishCategory').value = cat;
+      document.getElementById('dishPromo').value = '';
+      document.getElementById('dishName').value = '';
+      document.getElementById('dishDesc').value = '';
+      document.getElementById('dishPrice').value = '';
+      document.getElementById('dishImgFile').value = '';
+      document.getElementById('dishImgUrl').value = '';
+      setDishPreview('');
+      document.getElementById('dishModal').classList.add('open');
+    };
+    window.closeDishModal = () => document.getElementById('dishModal').classList.remove('open');
+
+    window.editDish = id => {
+      const d = catalog.find(i => i.id === id); if (!d) return;
+      document.getElementById('dishId').value = d.id;
+      document.getElementById('dishCategory').value = d.category || 'prato';
+      document.getElementById('dishPromo').value = d.promo || '';
+      document.getElementById('dishName').value = d.name;
+      document.getElementById('dishDesc').value = d.desc || '';
+      document.getElementById('dishPrice').value = d.price;
+      document.getElementById('dishImgFile').value = '';
+      if ((d.img || '').startsWith('data:')) {
+        dishImageData = d.img;
+        document.getElementById('dishImgUrl').value = '';
       } else {
-        $("login-screen").style.display = "flex";
-        $("app-screen").style.display = "none";
-        if (unsubMenu) unsubMenu();
-        if (unsubOrders) unsubOrders();
+        dishImageData = '';
+        document.getElementById('dishImgUrl').value = d.img || '';
       }
+      setDishPreview(d.img || '');
+      document.getElementById('dishModal').classList.add('open');
+    };
+
+    window.saveDish = async e => {
+      e.preventDefault();
+      const id = document.getElementById('dishId').value;
+      const urlInput = document.getElementById('dishImgUrl').value.trim();
+      const finalImg = dishImageData || urlInput || 'https://images.unsplash.com/photo-1546069901-ba9599a7e63c?auto=format&fit=crop&w=400&q=80';
+      const payload = {
+        category: document.getElementById('dishCategory').value,
+        promo: document.getElementById('dishPromo').value.trim(),
+        name: document.getElementById('dishName').value.trim(),
+        desc: document.getElementById('dishDesc').value.trim(),
+        price: parseFloat(document.getElementById('dishPrice').value),
+        img: finalImg,
+        active: true
+      };
+      if (id) await updateDoc(doc(db, 'menu_items', id), payload);
+      else await addDoc(collection(db, 'menu_items'), payload);
+      showToast('Cardápio salvo no Firestore!');
+      window.closeDishModal();
+    };
+
+    window.toggleDish = async (id, active) => { await updateDoc(doc(db, 'menu_items', id), { active }); showToast(active ? 'Item ativado' : 'Marcado como esgotado'); };
+    window.deleteDish = async id => { if (confirm('Excluir item?')) { await deleteDoc(doc(db, 'menu_items', id)); showToast('Item removido.'); } };
+
+    window.changeOrderStatus = async (id, status) => {
+      const patch = { status };
+      if (status === 'Entregue') patch.deliveredAt = serverTimestamp();
+      await updateDoc(doc(db, 'orders', id), patch);
+      showToast(status === 'Entregue' ? 'Pedido movido para Finalizados/Entregues!' : `Status: ${status}`);
+    };
+
+    function renderOrdersAndReports() {
+      const activeOrders = orders.filter(o => o.status !== 'Entregue');
+      const deliveredOrders = orders.filter(o => o.status === 'Entregue');
+      document.getElementById('navOrderCount').textContent = activeOrders.length;
+
+      document.getElementById('ordersTableBody').innerHTML = activeOrders.map(o => `
+        <tr>
+          <td><strong>${o.orderCode || o.id}</strong><br><small style="color:var(--muted);">${o.address || ''}</small></td>
+          <td>${o.items || ''}</td>
+          <td><strong>${fmt(o.total)}</strong></td>
+          <td>${o.pay || 'Pix'}</td>
+          <td><span class="pill ${o.status === 'Pendente' ? 'pill-red' : 'pill-yellow'}">${o.status || 'Em preparo'}</span></td>
+          <td>
+            <select onchange="window.changeOrderStatus('${o.id}', this.value)">
+              <option ${o.status === 'Pendente' ? 'selected' : ''}>Pendente</option>
+              <option ${o.status === 'Em preparo' ? 'selected' : ''}>Em preparo</option>
+              <option value="Entregue">Entregue</option>
+            </select>
+          </td>
+        </tr>`).join('') || '<tr><td colspan="6" style="text-align:center;color:var(--muted);">Nenhum pedido em andamento.</td></tr>';
+
+      document.getElementById('deliveredTableBody').innerHTML = deliveredOrders.map(o => {
+        const dt = toDate(o.deliveredAt) || toDate(o.createdAt);
+        return `<tr><td><strong>${o.orderCode || o.id}</strong></td><td>${o.items || ''}</td><td><strong>${fmt(o.total)}</strong></td><td>${dt ? dt.toLocaleString('pt-BR') : '-'}</td></tr>`;
+      }).join('') || '<tr><td colspan="4" style="text-align:center;color:var(--muted);">Nenhum pedido entregue ainda.</td></tr>';
+
+      const now = new Date();
+      const startDay = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+      const startWeek = new Date(startDay); startWeek.setDate(startDay.getDate() - 6);
+      const startMonth = new Date(now.getFullYear(), now.getMonth(), 1);
+
+      const sumDelivered = since => deliveredOrders.reduce((s, o) => {
+        const dt = toDate(o.deliveredAt) || toDate(o.createdAt);
+        return dt && dt >= since ? s + Number(o.total || 0) : s;
+      }, 0);
+
+      const dailyRev = sumDelivered(startDay);
+      const weeklyRev = sumDelivered(startWeek);
+      const monthlyRev = sumDelivered(startMonth);
+      const ordersTodayCount = orders.filter(o => { const dt = toDate(o.createdAt); return dt && dt >= startDay; }).length;
+
+      document.getElementById('repDaily').textContent = fmt(dailyRev);
+      document.getElementById('repWeekly').textContent = fmt(weeklyRev);
+      document.getElementById('repMonthly').textContent = fmt(monthlyRev);
+
+      document.getElementById('kpiOrdersToday').textContent = ordersTodayCount;
+      document.getElementById('kpiRevenueToday').textContent = fmt(dailyRev);
+      document.getElementById('kpiActiveClients').textContent = clients.filter(c => c.active !== false).length;
+
+      const avg = reviews.length ? (reviews.reduce((s, r) => s + Number(r.stars || 0), 0) / reviews.length).toFixed(1).replace('.', ',') : '0,0';
+      document.getElementById('kpiAvgRating').textContent = avg;
+
+      window.renderDashboard(deliveredOrders);
+    }
+
+    window.renderDashboard = function (deliveredList = orders.filter(o => o.status === 'Entregue')) {
+      const period = document.getElementById('dashPeriod').value;
+      const now = new Date();
+      let labels = [], values = [];
+
+      if (period === 'diario') {
+        labels = ['Hoje'];
+        const startDay = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+        values = [deliveredList.reduce((s, o) => { const d = toDate(o.deliveredAt) || toDate(o.createdAt); return d && d >= startDay ? s + Number(o.total || 0) : s; }, 0)];
+      } else if (period === 'semanal') {
+        for (let i = 6; i >= 0; i--) {
+          const day = new Date(now.getFullYear(), now.getMonth(), now.getDate() - i);
+          const next = new Date(day); next.setDate(day.getDate() + 1);
+          labels.push(day.toLocaleDateString('pt-BR', { weekday: 'short' }));
+          values.push(deliveredList.reduce((s, o) => { const d = toDate(o.deliveredAt) || toDate(o.createdAt); return d && d >= day && d < next ? s + Number(o.total || 0) : s; }, 0));
+        }
+      } else {
+        for (let i = 5; i >= 0; i--) {
+          const mStart = new Date(now.getFullYear(), now.getMonth() - i, 1);
+          const mEnd = new Date(now.getFullYear(), now.getMonth() - i + 1, 1);
+          labels.push(mStart.toLocaleDateString('pt-BR', { month: 'short' }));
+          values.push(deliveredList.reduce((s, o) => { const d = toDate(o.deliveredAt) || toDate(o.createdAt); return d && d >= mStart && d < mEnd ? s + Number(o.total || 0) : s; }, 0));
+        }
+      }
+
+      document.getElementById('dashChartTitle').textContent = `Vendas Entregues — ${period.charAt(0).toUpperCase() + period.slice(1)}`;
+      if (dashChart) dashChart.destroy();
+      dashChart = new Chart(document.getElementById('dashChart'), {
+        type: 'bar',
+        data: { labels, datasets: [{ label: 'R$', data: values, backgroundColor: '#d91424', borderRadius: 6 }] },
+        options: { plugins: { legend: { display: false } } }
+      });
+    };
+
+    window.saveConfig = async e => {
+      e.preventDefault();
+      await setDoc(doc(db, 'config', 'store'), {
+        name: document.getElementById('cfgName').value.trim(),
+        phone: document.getElementById('cfgPhone').value.trim(),
+        address: document.getElementById('cfgAddress').value.trim(),
+        fee: parseFloat(document.getElementById('cfgFee').value) || 0,
+        pix: document.getElementById('cfgPix').value.trim(),
+        logo: config.logo || 'food.png'
+      }, { merge: true });
+      showToast('Configurações salvas!');
+    };
+
+    window.handleLogoUpload = async e => {
+      const file = e.target.files[0]; if (!file) return;
+      try {
+        const compressedLogo = await compressImageToDataUrl(file, 320, 0.75);
+        await setDoc(doc(db, 'config', 'store'), { logo: compressedLogo }, { merge: true });
+        showToast('Logo atualizado!');
+      } catch {
+        showToast('Não foi possível atualizar o logo.');
+      }
+    };
+
+    onSnapshot(doc(db, 'config', 'store'), snap => {
+      if (!snap.exists()) return;
+      config = { ...config, ...snap.data() };
+      document.getElementById('sidebarName').textContent = config.name;
+      document.getElementById('sidebarLogoImg').src = config.logo || 'food.png';
+      document.getElementById('cfgName').value = config.name || '';
+      document.getElementById('cfgPhone').value = config.phone || '';
+      document.getElementById('cfgAddress').value = config.address || '';
+      document.getElementById('cfgFee').value = config.fee ?? 5;
+      document.getElementById('cfgPix').value = config.pix || '';
+    });
+
+    onSnapshot(collection(db, 'menu_items'), snap => { catalog = snap.docs.map(d => ({ id: d.id, ...d.data() })); renderCatalog(); });
+
+    let firstOrdersSnapshot = true;
+    onSnapshot(query(collection(db, 'orders'), orderBy('createdAt', 'desc')), snap => {
+      if (!firstOrdersSnapshot && snap.docChanges().some(c => c.type === 'added')) showToast('Novo pedido recebido!');
+      firstOrdersSnapshot = false;
+      orders = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+      renderOrdersAndReports();
+    });
+
+    onSnapshot(collection(db, 'customers'), snap => {
+      clients = snap.docs.map(d => ({ id: d.id, ...d.data() })).filter(c => c.active !== false);
+      document.getElementById('clientsTableBody').innerHTML = clients.map(c => `<tr><td><strong>${c.name || '-'}</strong></td><td>${c.phone || c.id}</td><td>${c.ordersCount || 1}</td><td><span class="pill pill-green">Ativo</span></td></tr>`).join('') || '<tr><td colspan="4" style="text-align:center;color:var(--muted);">Nenhum cliente ativo.</td></tr>';
+      renderOrdersAndReports();
+    });
+
+    onSnapshot(query(collection(db, 'reviews'), orderBy('createdAt', 'desc')), snap => {
+      reviews = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+      document.getElementById('reviewsTableBody').innerHTML = reviews.map(r => `<tr><td>${r.orderCode || '-'}</td><td><strong>${r.clientName || 'Cliente'}</strong></td><td style="color:#eab308;">${'★'.repeat(r.stars || 5)}</td><td>${r.comment || ''}</td></tr>`).join('') || '<tr><td colspan="4" style="text-align:center;color:var(--muted);">Sem avaliações ainda.</td></tr>';
+      renderOrdersAndReports();
     });
   </script>
 </body>
