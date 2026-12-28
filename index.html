@@ -31,7 +31,8 @@
     .badge-count { margin-left: auto; background: var(--red); color: #fff; font-size: 11px; font-weight: 800; padding: 2px 7px; border-radius: 999px; }
     .nav-item.active .badge-count { background: #fff; color: var(--red); }
     .main { flex: 1; margin-left: 250px; display: flex; flex-direction: column; min-width: 0; }
-    .topbar { height: 64px; background: var(--card); border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; padding: 0 22px; position: sticky; top: 0; z-index: 50; }
+    .topbar { height: 64px; background: var(--card); border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; padding: 0 22px; position: sticky; top: 0; z-index: 50; gap: 10px; flex-wrap: wrap; }
+    .topbar-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
     .menu-toggle { display: none; background: none; border: none; font-size: 20px; cursor: pointer; }
     .content { padding: 22px; max-width: 1320px; width: 100%; margin: 0 auto; }
     .section { display: none; }
@@ -51,8 +52,8 @@
     .card { background: var(--card); border-radius: 12px; padding: 18px; border: 1px solid var(--border); margin-bottom: 16px; }
     .card-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; gap: 10px; flex-wrap: wrap; }
     .table-wrap { overflow-x: auto; }
-    table { width: 100%; border-collapse: collapse; min-width: 680px; }
-    th, td { padding: 11px 10px; text-align: left; border-bottom: 1px solid var(--border); font-size: 13px; }
+    table { width: 100%; border-collapse: collapse; min-width: 780px; }
+    th, td { padding: 11px 10px; text-align: left; border-bottom: 1px solid var(--border); font-size: 13px; vertical-align: top; }
     th { font-size: 11.5px; text-transform: uppercase; color: var(--muted); background: #f9fafb; }
     .dish-img { width: 56px; height: 42px; object-fit: cover; border-radius: 8px; }
     .pill { display: inline-block; padding: 3px 10px; border-radius: 999px; font-size: 11.5px; font-weight: 700; }
@@ -73,8 +74,15 @@
     .modal-backdrop { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.55); z-index: 200; place-items: center; padding: 16px; overflow-y: auto; }
     .modal-backdrop.open { display: grid; }
     .modal { background: #fff; border-radius: 14px; width: 100%; max-width: 500px; padding: 20px; max-height: 92vh; overflow-y: auto; }
-    .toast { position: fixed; bottom: 20px; right: 20px; background: #111827; color: #fff; padding: 12px 18px; border-radius: 10px; font-size: 13.5px; font-weight: 600; display: none; z-index: 300; }
+    .receipt-paper { font-family: 'Courier New', monospace; font-size: 12.5px; line-height: 1.45; background: #fffdf5; border: 1px dashed #9ca3af; padding: 14px; border-radius: 8px; white-space: pre-wrap; color: #111; }
+    .toast { position: fixed; bottom: 20px; right: 20px; background: #111827; color: #fff; padding: 12px 18px; border-radius: 10px; font-size: 13.5px; font-weight: 600; display: none; z-index: 300; max-width: 360px; }
     .sidebar-overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.45); z-index: 90; }
+    .action-stack { display: flex; flex-direction: column; gap: 6px; min-width: 150px; }
+    @media print {
+      body * { visibility: hidden !important; }
+      #admReceiptArea, #admReceiptArea * { visibility: visible !important; }
+      #admReceiptArea { position: fixed !important; left: 0 !important; top: 0 !important; width: 80mm !important; border: none !important; background: #fff !important; }
+    }
     @media (max-width: 1024px) { .kpi-grid { grid-template-columns: repeat(2, 1fr); } }
     @media (max-width: 768px) { .sidebar { transform: translateX(-100%); } .sidebar.open { transform: translateX(0); } .sidebar-overlay.open { display: block; } .main { margin-left: 0; } .menu-toggle { display: inline-block; } .form-grid { grid-template-columns: 1fr; } }
   </style>
@@ -121,7 +129,11 @@
           <button class="menu-toggle" onclick="toggleSidebar(true)"><i class="fa-solid fa-bars"></i></button>
           <strong id="topbarTitle">Dashboard</strong>
         </div>
-        <span class="pill pill-green"><i class="fa-solid fa-cloud"></i> Firestore Online</span>
+        <div class="topbar-actions">
+          <span class="pill pill-green" id="storeScheduleBadge"><i class="fa-solid fa-clock"></i> Horário livre</span>
+          <button class="btn btn-light btn-sm" id="soundToggleBtn" onclick="toggleSoundMute()"><i class="fa-solid fa-volume-high"></i> Som ligado</button>
+          <span class="pill pill-green"><i class="fa-solid fa-cloud"></i> Firestore Online</span>
+        </div>
       </header>
 
       <main class="content">
@@ -156,7 +168,7 @@
         </section>
 
         <section class="section" id="pedidos">
-          <div class="hero-red"><div><h1>Pedidos em Andamento</h1><p>Ao marcar como <strong>Entregue</strong>, o pedido sai daqui e vai para Finalizados/Entregues e Relatórios.</p></div></div>
+          <div class="hero-red"><div><h1>Pedidos em Andamento</h1><p>Confirme o Pix para liberar o cliente automaticamente, avance para <strong>Saiu para entrega</strong> ou marque <strong>Entregue</strong>.</p></div></div>
           <div class="card"><div class="table-wrap"><table><thead><tr><th>Código / Cliente</th><th>Itens</th><th>Total</th><th>Pagamento</th><th>Status</th><th>Ações</th></tr></thead><tbody id="ordersTableBody"></tbody></table></div></div>
         </section>
 
@@ -193,6 +205,9 @@
               <div class="form-group full"><label>Endereço</label><input id="cfgAddress" required></div>
               <div class="form-group"><label>Taxa Entrega (R$)</label><input type="number" step="0.50" id="cfgFee" required></div>
               <div class="form-group"><label>Chave Pix</label><input id="cfgPix"></div>
+              <div class="form-group"><label>Abertura Automática (openTime)</label><input type="time" id="cfgOpenTime"></div>
+              <div class="form-group"><label>Fechamento Automático (closeTime)</label><input type="time" id="cfgCloseTime"></div>
+              <div class="form-group full"><label>URL do Cardápio Digital (para link de rastreio)</label><input id="cfgStoreUrl" placeholder="https://usuario.github.io/cardapiodigital/"></div>
               <div class="form-group full" style="align-items:flex-end;"><button class="btn btn-red" type="submit">Salvar no Firestore</button></div>
             </form>
           </div>
@@ -201,6 +216,7 @@
     </div>
   </div>
 
+  <!-- MODAL PRATO/BEBIDA -->
   <div class="modal-backdrop" id="dishModal">
     <div class="modal">
       <div class="card-header"><strong id="modalTitle">Adicionar Item</strong><button class="btn btn-light btn-sm" onclick="closeDishModal()">X</button></div>
@@ -225,6 +241,18 @@
     </div>
   </div>
 
+  <!-- MODAL RECIBO TÉRMICO -->
+  <div class="modal-backdrop" id="receiptModal">
+    <div class="modal">
+      <div class="card-header"><strong>Recibo Térmico</strong><button class="btn btn-light btn-sm" onclick="closeReceiptModal()">X</button></div>
+      <div class="receipt-paper" id="admReceiptArea" style="margin-bottom:12px;"></div>
+      <div style="display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;">
+        <button class="btn btn-light" onclick="window.print()"><i class="fa-solid fa-print"></i> Imprimir</button>
+        <button class="btn btn-green" id="admReceiptWaBtn"><i class="fa-brands fa-whatsapp"></i> WhatsApp</button>
+      </div>
+    </div>
+  </div>
+
   <div class="toast" id="toast"></div>
 
   <script type="module">
@@ -235,25 +263,105 @@
       onSnapshot, query, orderBy, serverTimestamp
     } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-firestore.js";
 
+    const WHATSAPP_TARGET = '5598985742880';
     let catalog = [];
     let orders = [];
     let clients = [];
     let reviews = [];
-    let config = { name: 'Restaurante Sabor Caseiro', phone: '(98) 98574-2880', address: 'Cid. Operária - São Luís/MA', fee: 5, pix: '', logo: 'food.png' };
+    let config = {
+      name: 'Restaurante Sabor Caseiro',
+      phone: '(98) 98574-2880',
+      address: 'Cid. Operária - São Luís/MA',
+      fee: 5,
+      pix: '',
+      logo: 'food.png',
+      openTime: '',
+      closeTime: '',
+      storeUrl: ''
+    };
     let dashChart = null;
     let dishImageData = '';
     let unsubs = [];
     let firstOrdersSnapshot = true;
+    let soundMuted = localStorage.getItem('adm_sound_muted') === '1';
 
     const fmt = v => 'R$ ' + Number(v || 0).toFixed(2).replace('.', ',');
-    const showToast = msg => { const t = document.getElementById('toast'); t.textContent = msg; t.style.display = 'block'; clearTimeout(window._t); window._t = setTimeout(() => t.style.display = 'none', 2500); };
+    const showToast = msg => { const t = document.getElementById('toast'); t.textContent = msg; t.style.display = 'block'; clearTimeout(window._t); window._t = setTimeout(() => t.style.display = 'none', 3200); };
     const toDate = ts => ts?.toDate ? ts.toDate() : (ts ? new Date(ts) : null);
+
+    // Alerta sonoro (Web Audio API) + notificação nativa
+    function playOrderChime() {
+      if (soundMuted) return;
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        const ctx = new AudioCtx();
+        const notes = [880, 1174.66];
+        notes.forEach((freq, i) => {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'triangle';
+          osc.frequency.value = freq;
+          gain.gain.setValueAtTime(0.001, ctx.currentTime + i * 0.16);
+          gain.gain.exponentialRampToValueAtTime(0.22, ctx.currentTime + i * 0.16 + 0.03);
+          gain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + i * 0.16 + 0.35);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(ctx.currentTime + i * 0.16);
+          osc.stop(ctx.currentTime + i * 0.16 + 0.38);
+        });
+      } catch {}
+    }
+
+    function notifyNewOrder(order) {
+      playOrderChime();
+      showToast(`Novo pedido ${order.orderCode || order.id} — ${fmt(order.total)}`);
+      if ('Notification' in window && Notification.permission === 'granted') {
+        new Notification('Novo pedido — Restaurante Sabor Caseiro', {
+          body: `${order.clientName || 'Cliente'} • ${fmt(order.total)}`
+        });
+      }
+    }
+
+    function syncSoundBtn() {
+      const btn = document.getElementById('soundToggleBtn');
+      btn.innerHTML = soundMuted
+        ? '<i class="fa-solid fa-volume-xmark"></i> Mudo'
+        : '<i class="fa-solid fa-volume-high"></i> Som ligado';
+    }
+    window.toggleSoundMute = () => {
+      soundMuted = !soundMuted;
+      localStorage.setItem('adm_sound_muted', soundMuted ? '1' : '0');
+      syncSoundBtn();
+      if (!soundMuted) {
+        if ('Notification' in window && Notification.permission === 'default') Notification.requestPermission();
+        playOrderChime();
+      }
+      showToast(soundMuted ? 'Alerta sonoro silenciado.' : 'Alerta sonoro ativado.');
+    };
+    syncSoundBtn();
+
+    function updateScheduleBadge() {
+      const badge = document.getElementById('storeScheduleBadge');
+      if (config.openTime && config.closeTime) {
+        const now = new Date();
+        const cur = now.getHours() * 60 + now.getMinutes();
+        const [oh, om] = config.openTime.split(':').map(Number);
+        const [ch, cm] = config.closeTime.split(':').map(Number);
+        const open = cur >= (oh * 60 + (om || 0)) && cur <= (ch * 60 + (cm || 0));
+        badge.className = 'pill ' + (open ? 'pill-green' : 'pill-red');
+        badge.innerHTML = `<i class="fa-solid fa-clock"></i> ${open ? 'Aberto' : 'Fechado'} (${config.openTime}–${config.closeTime})`;
+      } else {
+        badge.className = 'pill pill-green';
+        badge.innerHTML = '<i class="fa-solid fa-clock"></i> Horário livre';
+      }
+    }
 
     window.handleAdminLogin = async e => {
       e.preventDefault();
       document.getElementById('loginErr').textContent = '';
       try {
         await signInWithEmailAndPassword(auth, document.getElementById('loginEmail').value.trim(), document.getElementById('loginPassword').value);
+        if ('Notification' in window && Notification.permission === 'default') Notification.requestPermission();
       } catch (err) {
         document.getElementById('loginErr').textContent = err.code || err.message;
       }
@@ -388,34 +496,92 @@
     window.toggleDish = async (id, active) => { await updateDoc(doc(db, 'menu_items', id), { active }); showToast(active ? 'Item ativado' : 'Marcado como esgotado'); };
     window.deleteDish = async id => { if (confirm('Excluir item?')) { await deleteDoc(doc(db, 'menu_items', id)); showToast('Item removido.'); } };
 
+    window.confirmPixPayment = async id => {
+      await updateDoc(doc(db, 'orders', id), {
+        paymentStatus: 'paid',
+        status: 'Pagamento Confirmado!',
+        paidAt: serverTimestamp()
+      });
+      showToast('Pix confirmado! Cliente liberado automaticamente.');
+    };
+
     window.changeOrderStatus = async (id, status) => {
       const patch = { status };
+      if (status === 'Pagamento Confirmado!') patch.paymentStatus = 'paid';
       if (status === 'Entregue') patch.deliveredAt = serverTimestamp();
       await updateDoc(doc(db, 'orders', id), patch);
       showToast(status === 'Entregue' ? 'Pedido movido para Finalizados/Entregues!' : `Status: ${status}`);
     };
+
+    function getTrackLink(orderId) {
+      const base = (config.storeUrl || `${location.origin}/cardapiodigital/index.html`).replace(/\/+$/, '');
+      return `${base}?pedido=${orderId}`;
+    }
+
+    window.copyTrackLink = orderId => {
+      navigator.clipboard.writeText(getTrackLink(orderId));
+      showToast('Link de rastreio copiado!');
+    };
+
+    window.openAdmReceipt = orderId => {
+      const o = orders.find(x => x.id === orderId);
+      if (!o) return;
+      const text = `*** ${String(config.name || 'RESTAURANTE SABOR CASEIRO').toUpperCase()} ***
+Pedido: ${o.orderCode || o.id}
+Cliente: ${o.clientName || '-'}
+Tel: ${o.phone || '-'}
+End: ${o.address || '-'}
+------------------------------
+Itens: ${o.items || '-'}
+Pagamento: ${o.pay || 'Pix'} (${o.paymentStatus || '-'})
+Status: ${o.status || '-'}
+TOTAL: ${fmt(o.total)}
+------------------------------
+Rastreio: ${getTrackLink(o.id)}`;
+      document.getElementById('admReceiptArea').textContent = text;
+      document.getElementById('admReceiptWaBtn').onclick = () => {
+        window.open(`https://wa.me/${WHATSAPP_TARGET}?text=${encodeURIComponent(text)}`, '_blank');
+      };
+      document.getElementById('receiptModal').classList.add('open');
+    };
+    window.closeReceiptModal = () => document.getElementById('receiptModal').classList.remove('open');
 
     function renderOrdersAndReports() {
       const activeOrders = orders.filter(o => o.status !== 'Entregue');
       const deliveredOrders = orders.filter(o => o.status === 'Entregue');
       document.getElementById('navOrderCount').textContent = activeOrders.length;
 
-      document.getElementById('ordersTableBody').innerHTML = activeOrders.map(o => `
+      document.getElementById('ordersTableBody').innerHTML = activeOrders.map(o => {
+        const isPendingPix = o.paymentStatus === 'pending_pix' || o.status === 'Aguardando confirmação do Pix';
+        const pillClass = o.status === 'Pagamento Confirmado!' ? 'pill-green'
+          : o.status === 'Saiu para entrega' ? 'pill-blue'
+          : o.status === 'Pendente' ? 'pill-red' : 'pill-yellow';
+        return `
         <tr>
-          <td><strong>${o.orderCode || o.id}</strong><br><small style="color:var(--muted);">${o.address || ''}</small></td>
+          <td><strong>${o.orderCode || o.id}</strong><br><small style="color:var(--muted);">${o.clientName || ''} • ${o.address || ''}</small></td>
           <td>${o.items || ''}</td>
           <td><strong>${fmt(o.total)}</strong></td>
-          <td>${o.pay || 'Pix'}</td>
-          <td><span class="pill ${o.status === 'Pendente' ? 'pill-red' : o.status === 'Saiu para entrega' ? 'pill-blue' : 'pill-yellow'}">${o.status || 'Em preparo'}</span></td>
+          <td>${o.pay || 'Pix'}<br><small style="color:var(--muted);">${o.paymentStatus === 'paid' ? 'Pago' : isPendingPix ? 'Aguardando Pix' : '-'}</small></td>
+          <td><span class="pill ${pillClass}">${o.status || 'Em preparo'}</span></td>
           <td>
-            <select onchange="window.changeOrderStatus('${o.id}', this.value)">
-              <option ${o.status === 'Pendente' ? 'selected' : ''}>Pendente</option>
-              <option ${o.status === 'Em preparo' ? 'selected' : ''}>Em preparo</option>
-              <option value="Saiu para entrega" ${o.status === 'Saiu para entrega' ? 'selected' : ''}>Saiu para entrega</option>
-              <option value="Entregue">Entregue</option>
-            </select>
+            <div class="action-stack">
+              ${isPendingPix ? `<button class="btn btn-green btn-sm" onclick="window.confirmPixPayment('${o.id}')"><i class="fa-solid fa-check"></i> Confirmar Pix</button>` : ''}
+              <select onchange="window.changeOrderStatus('${o.id}', this.value)">
+                <option ${o.status === 'Aguardando confirmação do Pix' ? 'selected' : ''}>Aguardando confirmação do Pix</option>
+                <option ${o.status === 'Pagamento Confirmado!' ? 'selected' : ''}>Pagamento Confirmado!</option>
+                <option ${o.status === 'Pendente' ? 'selected' : ''}>Pendente</option>
+                <option ${o.status === 'Em preparo' ? 'selected' : ''}>Em preparo</option>
+                <option value="Saiu para entrega" ${o.status === 'Saiu para entrega' ? 'selected' : ''}>Saiu para entrega</option>
+                <option value="Entregue">Entregue</option>
+              </select>
+              <div style="display:flex;gap:6px;">
+                <button class="btn btn-blue btn-sm" style="flex:1;" onclick="window.copyTrackLink('${o.id}')" title="Copiar link de rastreio"><i class="fa-solid fa-link"></i></button>
+                <button class="btn btn-light btn-sm" style="flex:1;" onclick="window.openAdmReceipt('${o.id}')" title="Recibo térmico"><i class="fa-solid fa-receipt"></i></button>
+              </div>
+            </div>
           </td>
-        </tr>`).join('') || '<tr><td colspan="6" style="text-align:center;color:var(--muted);">Nenhum pedido em andamento.</td></tr>';
+        </tr>`;
+      }).join('') || '<tr><td colspan="6" style="text-align:center;color:var(--muted);">Nenhum pedido em andamento.</td></tr>';
 
       document.getElementById('deliveredTableBody').innerHTML = deliveredOrders.map(o => {
         const dt = toDate(o.deliveredAt) || toDate(o.createdAt);
@@ -489,6 +655,9 @@
         address: document.getElementById('cfgAddress').value.trim(),
         fee: parseFloat(document.getElementById('cfgFee').value) || 0,
         pix: document.getElementById('cfgPix').value.trim(),
+        openTime: document.getElementById('cfgOpenTime').value,
+        closeTime: document.getElementById('cfgCloseTime').value,
+        storeUrl: document.getElementById('cfgStoreUrl').value.trim(),
         logo: config.logo || 'food.png'
       }, { merge: true });
       showToast('Configurações salvas!');
@@ -497,11 +666,11 @@
     window.handleLogoUpload = async e => {
       const file = e.target.files[0]; if (!file) return;
       try {
-        const compressedLogo = await compressImageToDataUrl(file, 320, 0.75);
+        const compressedLogo = await compressImageToDataUrl(file, 900, 0.78);
         await setDoc(doc(db, 'config', 'store'), { logo: compressedLogo }, { merge: true });
-        showToast('Logo atualizado!');
+        showToast('Capa/Logo atualizado!');
       } catch {
-        showToast('Não foi possível atualizar o logo.');
+        showToast('Não foi possível atualizar a imagem.');
       }
     };
 
@@ -520,6 +689,10 @@
         document.getElementById('cfgAddress').value = config.address || '';
         document.getElementById('cfgFee').value = config.fee ?? 5;
         document.getElementById('cfgPix').value = config.pix || '';
+        document.getElementById('cfgOpenTime').value = config.openTime || '';
+        document.getElementById('cfgCloseTime').value = config.closeTime || '';
+        document.getElementById('cfgStoreUrl').value = config.storeUrl || '';
+        updateScheduleBadge();
       }));
 
       unsubs.push(onSnapshot(collection(db, 'menu_items'), snap => {
@@ -528,7 +701,11 @@
       }));
 
       unsubs.push(onSnapshot(query(collection(db, 'orders'), orderBy('createdAt', 'desc')), snap => {
-        if (!firstOrdersSnapshot && snap.docChanges().some(c => c.type === 'added')) showToast('Novo pedido recebido!');
+        if (!firstOrdersSnapshot) {
+          snap.docChanges().forEach(c => {
+            if (c.type === 'added') notifyNewOrder({ id: c.doc.id, ...c.doc.data() });
+          });
+        }
         firstOrdersSnapshot = false;
         orders = snap.docs.map(d => ({ id: d.id, ...d.data() }));
         renderOrdersAndReports();
@@ -559,6 +736,8 @@
         document.getElementById('loginScreen').style.display = 'flex';
       }
     });
+
+    setInterval(updateScheduleBadge, 60000);
   </script>
 </body>
 </html>
