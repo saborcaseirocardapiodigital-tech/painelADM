@@ -58,6 +58,7 @@
     .pill { display: inline-block; padding: 3px 10px; border-radius: 999px; font-size: 11.5px; font-weight: 700; }
     .pill-green { background: #dcfce7; color: #15803d; }
     .pill-yellow { background: #fef9c3; color: #a16207; }
+    .pill-blue { background: #dbeafe; color: #1d4ed8; }
     .pill-red { background: #fee2e2; color: #b91c1c; }
     .switch { position: relative; display: inline-block; width: 42px; height: 22px; }
     .switch input { opacity: 0; width: 0; height: 0; }
@@ -405,11 +406,12 @@
           <td>${o.items || ''}</td>
           <td><strong>${fmt(o.total)}</strong></td>
           <td>${o.pay || 'Pix'}</td>
-          <td><span class="pill ${o.status === 'Pendente' ? 'pill-red' : 'pill-yellow'}">${o.status || 'Em preparo'}</span></td>
+          <td><span class="pill ${o.status === 'Pendente' ? 'pill-red' : o.status === 'Saiu para entrega' ? 'pill-blue' : 'pill-yellow'}">${o.status || 'Em preparo'}</span></td>
           <td>
             <select onchange="window.changeOrderStatus('${o.id}', this.value)">
               <option ${o.status === 'Pendente' ? 'selected' : ''}>Pendente</option>
               <option ${o.status === 'Em preparo' ? 'selected' : ''}>Em preparo</option>
+              <option value="Saiu para entrega" ${o.status === 'Saiu para entrega' ? 'selected' : ''}>Saiu para entrega</option>
               <option value="Entregue">Entregue</option>
             </select>
           </td>
