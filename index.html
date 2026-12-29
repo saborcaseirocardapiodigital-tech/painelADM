@@ -266,6 +266,7 @@
       cursor: pointer;
       display: inline-flex;
       align-items: center;
+      justify-content: center;
       gap: 7px;
     }
 
@@ -549,7 +550,7 @@
       display: flex;
       flex-direction: column;
       gap: 7px;
-      min-width: 165px;
+      min-width: 175px;
     }
 
     @media print {
@@ -657,6 +658,7 @@
         <a class="nav-item" data-target="cardapio"><i class="fa-solid fa-book-open"></i> Cardápio</a>
         <a class="nav-item" data-target="pedidos"><i class="fa-solid fa-receipt"></i> Pedidos <span class="badge-count" id="navOrderCount">0</span></a>
         <a class="nav-item" data-target="entregues"><i class="fa-solid fa-circle-check"></i> Finalizados / Entregues</a>
+        <a class="nav-item" data-target="excluidos"><i class="fa-solid fa-trash-can"></i> Pedidos Excluídos <span class="badge-count" id="navDeletedCount">0</span></a>
         <a class="nav-item" data-target="clientes"><i class="fa-solid fa-users"></i> Clientes</a>
         <a class="nav-item" data-target="avaliacoes"><i class="fa-solid fa-star"></i> Avaliações</a>
         <a class="nav-item" data-target="relatorios"><i class="fa-solid fa-chart-column"></i> Relatórios</a>
@@ -753,7 +755,7 @@
           <div class="hero-red">
             <div>
               <h1>Pedidos em Andamento</h1>
-              <p>Confirme o Pix para liberar o cliente automaticamente, avance para <strong>Saiu para entrega</strong> ou marque <strong>Entregue</strong>.</p>
+              <p>Use <strong>Confirmar Pix</strong> para liberar o pagamento e mover para <strong>Em preparo</strong>, ou altere o status no seletor.</p>
             </div>
           </div>
           <div class="card">
@@ -782,6 +784,25 @@
                   <tr><th>Código / Cliente</th><th>Itens</th><th>Total</th><th>Entregue em</th></tr>
                 </thead>
                 <tbody id="deliveredTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <section class="section" id="excluidos">
+          <div class="hero-red">
+            <div>
+              <h1>Pedidos Excluídos</h1>
+              <p>Registro de pedidos removidos do fluxo ativo com motivo, senha validada e data/hora.</p>
+            </div>
+          </div>
+          <div class="card">
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr><th>Código / Cliente</th><th>Itens</th><th>Total</th><th>Motivo</th><th>Excluído em</th></tr>
+                </thead>
+                <tbody id="deletedTableBody"></tbody>
               </table>
             </div>
           </div>
@@ -862,6 +883,7 @@
               <div class="form-group full"><label>Endereço</label><input id="cfgAddress" required></div>
               <div class="form-group"><label>Taxa Entrega (R$)</label><input type="number" step="0.50" id="cfgFee" required></div>
               <div class="form-group"><label>Chave Pix</label><input id="cfgPix"></div>
+              <div class="form-group"><label>Senha de Exclusão de Pedidos</label><input type="password" id="cfgDeletePassword" placeholder="Padrão: 1234"></div>
               <div class="form-group"><label>Abertura Automática (openTime)</label><input type="time" id="cfgOpenTime"></div>
               <div class="form-group"><label>Fechamento Automático (closeTime)</label><input type="time" id="cfgCloseTime"></div>
               <div class="form-group full">
@@ -912,6 +934,40 @@
     </div>
   </div>
 
+  <!-- MODAL EXCLUSÃO DE PEDIDO -->
+  <div class="modal-backdrop" id="deleteOrderModal">
+    <div class="modal">
+      <div class="card-header">
+        <strong>Excluir Pedido <span id="delOrderCodeLabel"></span></strong>
+        <button class="btn btn-light btn-sm" onclick="closeDeleteOrderModal()">X</button>
+      </div>
+      <form onsubmit="confirmDeleteOrder(event)" class="form-grid">
+        <input type="hidden" id="delOrderId">
+        <div class="form-group full">
+          <label>Motivo da exclusão</label>
+          <select id="delOrderReason" required onchange="toggleCustomDeleteReason()">
+            <option value="Desistência do pedido">Desistência do pedido</option>
+            <option value="Não confirmou pagamento">Não confirmou pagamento</option>
+            <option value="Erro System">Erro System</option>
+            <option value="Outro">Outro</option>
+          </select>
+        </div>
+        <div class="form-group full" id="delCustomReasonWrap" style="display:none;">
+          <label>Detalhes do motivo</label>
+          <input id="delOrderCustomReason" placeholder="Descreva o motivo">
+        </div>
+        <div class="form-group full">
+          <label>Senha de exclusão</label>
+          <input id="delOrderPassword" type="password" required placeholder="Digite a senha de exclusão">
+        </div>
+        <div class="form-group full" style="flex-direction:row;justify-content:flex-end;gap:8px;margin-top:4px;">
+          <button type="button" class="btn btn-light" onclick="closeDeleteOrderModal()">Cancelar</button>
+          <button type="submit" class="btn btn-red"><i class="fa-solid fa-trash"></i> Mover para Excluídos</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
   <!-- MODAL RECIBO TÉRMICO -->
   <div class="modal-backdrop" id="receiptModal">
     <div class="modal">
@@ -946,6 +1002,7 @@
     } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-firestore.js";
 
     const WHATSAPP_TARGET = '5598985742880';
+    const DEFAULT_DELETE_PASSWORD = '1234';
 
     let catalog = [];
     let orders = [];
@@ -957,6 +1014,7 @@
       address: 'Cid. Operária - São Luís/MA',
       fee: 5,
       pix: '',
+      deletePassword: DEFAULT_DELETE_PASSWORD,
       logo: 'food.png',
       openTime: '',
       closeTime: '',
@@ -1232,22 +1290,68 @@
       }
     };
 
+    // Botão exclusivo: confirma o Pix e move automaticamente para "Em preparo"
     window.confirmPixPayment = async id => {
       await updateDoc(doc(db, 'orders', id), {
         paymentStatus: 'paid',
-        status: 'Pagamento Confirmado!',
+        status: 'Em preparo',
         paidAt: serverTimestamp()
       });
-      showToast('Pix confirmado! Cliente liberado automaticamente.');
+      showToast('Pix confirmado! Pedido movido para Em preparo.');
     };
 
+    // Seletor de status sem nenhuma opção relacionada a Pix
     window.changeOrderStatus = async (id, status) => {
       const patch = { status };
-      if (status === 'Pagamento Confirmado!') patch.paymentStatus = 'paid';
       if (status === 'Saiu para entrega') patch.outForDeliveryAt = serverTimestamp();
       if (status === 'Entregue') patch.deliveredAt = serverTimestamp();
       await updateDoc(doc(db, 'orders', id), patch);
       showToast(status === 'Entregue' ? 'Pedido movido para Finalizados/Entregues!' : `Status: ${status}`);
+    };
+
+    window.openDeleteOrderModal = orderId => {
+      const o = orders.find(x => x.id === orderId);
+      if (!o) return;
+      document.getElementById('delOrderId').value = o.id;
+      document.getElementById('delOrderCodeLabel').textContent = `(${o.orderCode || o.id})`;
+      document.getElementById('delOrderReason').value = 'Desistência do pedido';
+      document.getElementById('delOrderCustomReason').value = '';
+      document.getElementById('delCustomReasonWrap').style.display = 'none';
+      document.getElementById('delOrderPassword').value = '';
+      document.getElementById('deleteOrderModal').classList.add('open');
+    };
+
+    window.closeDeleteOrderModal = () => document.getElementById('deleteOrderModal').classList.remove('open');
+
+    window.toggleCustomDeleteReason = () => {
+      const isOther = document.getElementById('delOrderReason').value === 'Outro';
+      document.getElementById('delCustomReasonWrap').style.display = isOther ? 'flex' : 'none';
+    };
+
+    window.confirmDeleteOrder = async e => {
+      e.preventDefault();
+      const id = document.getElementById('delOrderId').value;
+      const reasonSelect = document.getElementById('delOrderReason').value;
+      const customReason = document.getElementById('delOrderCustomReason').value.trim();
+      const passwordInput = document.getElementById('delOrderPassword').value;
+      const expectedPassword = config.deletePassword || DEFAULT_DELETE_PASSWORD;
+
+      if (passwordInput !== expectedPassword) {
+        showToast('Senha de exclusão incorreta!');
+        return;
+      }
+
+      const deleteReason = reasonSelect === 'Outro' ? (customReason || 'Outro') : reasonSelect;
+
+      await updateDoc(doc(db, 'orders', id), {
+        status: 'Excluído',
+        deleteReason,
+        deletedAt: serverTimestamp(),
+        deletedBy: auth.currentUser?.email || 'admin'
+      });
+
+      showToast('Pedido movido para Pedidos Excluídos.');
+      window.closeDeleteOrderModal();
     };
 
     function getTrackLink(orderId) {
@@ -1284,37 +1388,46 @@ Rastreio: ${getTrackLink(o.id)}`;
 
     window.closeReceiptModal = () => document.getElementById('receiptModal').classList.remove('open');
 
+    function normalizeSelectStatus(status) {
+      if (status === 'Em preparo' || status === 'Saiu para entrega' || status === 'Entregue') return status;
+      return 'Pendente';
+    }
+
     function renderOrdersAndReports() {
-      const activeOrders = orders.filter(o => o.status !== 'Entregue');
+      const deletedOrders = orders.filter(o => o.status === 'Excluído');
       const deliveredOrders = orders.filter(o => o.status === 'Entregue');
+      const activeOrders = orders.filter(o => o.status !== 'Entregue' && o.status !== 'Excluído');
+
       document.getElementById('navOrderCount').textContent = activeOrders.length;
+      document.getElementById('navDeletedCount').textContent = deletedOrders.length;
 
       document.getElementById('ordersTableBody').innerHTML = activeOrders.map(o => {
-        const isPendingPix = o.paymentStatus === 'pending_pix' || o.status === 'Aguardando confirmação do Pix';
-        const pillClass = o.status === 'Pagamento Confirmado!' ? 'pill-green'
-          : o.status === 'Saiu para entrega' ? 'pill-blue'
-          : o.status === 'Pendente' ? 'pill-red' : 'pill-yellow';
+        const isPendingPix = o.pay === 'Pix' && o.paymentStatus !== 'paid';
+        const selectVal = normalizeSelectStatus(o.status);
+        const pillClass = selectVal === 'Entregue' ? 'pill-green'
+          : selectVal === 'Saiu para entrega' ? 'pill-blue'
+          : selectVal === 'Em preparo' ? 'pill-yellow' : 'pill-red';
+
         return `
           <tr>
             <td><strong>${o.orderCode || o.id}</strong><br><small style="color:var(--muted);">${o.clientName || ''} • ${o.address || ''}</small></td>
             <td>${o.items || ''}</td>
             <td><strong>${fmt(o.total)}</strong></td>
             <td>${o.pay || 'Pix'}<br><small style="color:var(--muted);">${o.paymentStatus === 'paid' ? 'Pago' : isPendingPix ? 'Aguardando Pix' : '-'}</small></td>
-            <td><span class="pill ${pillClass}">${o.status || 'Em preparo'}</span></td>
+            <td><span class="pill ${pillClass}">${selectVal}</span></td>
             <td>
               <div class="action-stack">
                 ${isPendingPix ? `<button class="btn btn-green btn-sm" onclick="window.confirmPixPayment('${o.id}')"><i class="fa-solid fa-check"></i> Confirmar Pix</button>` : ''}
                 <select onchange="window.changeOrderStatus('${o.id}', this.value)">
-                  <option ${o.status === 'Aguardando confirmação do Pix' ? 'selected' : ''}>Aguardando confirmação do Pix</option>
-                  <option ${o.status === 'Pagamento Confirmado!' ? 'selected' : ''}>Pagamento Confirmado!</option>
-                  <option ${o.status === 'Pendente' ? 'selected' : ''}>Pendente</option>
-                  <option ${o.status === 'Em preparo' ? 'selected' : ''}>Em preparo</option>
-                  <option value="Saiu para entrega" ${o.status === 'Saiu para entrega' ? 'selected' : ''}>Saiu para entrega</option>
-                  <option value="Entregue">Entregue</option>
+                  <option value="Pendente" ${selectVal === 'Pendente' ? 'selected' : ''}>Pendente</option>
+                  <option value="Em preparo" ${selectVal === 'Em preparo' ? 'selected' : ''}>Em preparo</option>
+                  <option value="Saiu para entrega" ${selectVal === 'Saiu para entrega' ? 'selected' : ''}>Saiu para entrega</option>
+                  <option value="Entregue" ${selectVal === 'Entregue' ? 'selected' : ''}>Entregue</option>
                 </select>
                 <div style="display:flex;gap:6px;">
                   <button class="btn btn-blue btn-sm" style="flex:1;" onclick="window.copyTrackLink('${o.id}')" title="Copiar link de rastreio"><i class="fa-solid fa-link"></i></button>
                   <button class="btn btn-light btn-sm" style="flex:1;" onclick="window.openAdmReceipt('${o.id}')" title="Recibo térmico"><i class="fa-solid fa-receipt"></i></button>
+                  <button class="btn btn-red btn-sm" style="flex:1;" onclick="window.openDeleteOrderModal('${o.id}')" title="Excluir pedido"><i class="fa-solid fa-trash"></i></button>
                 </div>
               </div>
             </td>
@@ -1326,6 +1439,19 @@ Rastreio: ${getTrackLink(o.id)}`;
         const dt = toDate(o.deliveredAt) || toDate(o.createdAt);
         return `<tr><td><strong>${o.orderCode || o.id}</strong></td><td>${o.items || ''}</td><td><strong>${fmt(o.total)}</strong></td><td>${dt ? dt.toLocaleString('pt-BR') : '-'}</td></tr>`;
       }).join('') || '<tr><td colspan="4" style="text-align:center;color:var(--muted);">Nenhum pedido entregue ainda.</td></tr>';
+
+      document.getElementById('deletedTableBody').innerHTML = deletedOrders.map(o => {
+        const dt = toDate(o.deletedAt) || toDate(o.createdAt);
+        return `
+          <tr>
+            <td><strong>${o.orderCode || o.id}</strong><br><small style="color:var(--muted);">${o.clientName || ''}</small></td>
+            <td>${o.items || ''}</td>
+            <td><strong>${fmt(o.total)}</strong></td>
+            <td><span class="pill pill-red">${o.deleteReason || 'Não informado'}</span></td>
+            <td>${dt ? dt.toLocaleString('pt-BR') : '-'}</td>
+          </tr>
+        `;
+      }).join('') || '<tr><td colspan="5" style="text-align:center;color:var(--muted);">Nenhum pedido excluído.</td></tr>';
 
       const now = new Date();
       const startDay = new Date(now.getFullYear(), now.getMonth(), now.getDate());
@@ -1345,7 +1471,7 @@ Rastreio: ${getTrackLink(o.id)}`;
 
       document.getElementById('kpiOrdersToday').textContent = orders.filter(o => {
         const dt = toDate(o.createdAt);
-        return dt && dt >= startDay;
+        return dt && dt >= startDay && o.status !== 'Excluído';
       }).length;
       document.getElementById('kpiRevenueToday').textContent = fmt(dailyRev);
       document.getElementById('kpiActiveClients').textContent = clients.filter(c => c.active !== false).length;
@@ -1404,12 +1530,14 @@ Rastreio: ${getTrackLink(o.id)}`;
 
     window.saveConfig = async e => {
       e.preventDefault();
+      const typedDeletePass = document.getElementById('cfgDeletePassword').value.trim();
       await setDoc(doc(db, 'config', 'store'), {
         name: document.getElementById('cfgName').value.trim(),
         phone: document.getElementById('cfgPhone').value.trim(),
         address: document.getElementById('cfgAddress').value.trim(),
         fee: parseFloat(document.getElementById('cfgFee').value) || 0,
         pix: document.getElementById('cfgPix').value.trim(),
+        deletePassword: typedDeletePass || config.deletePassword || DEFAULT_DELETE_PASSWORD,
         openTime: document.getElementById('cfgOpenTime').value,
         closeTime: document.getElementById('cfgCloseTime').value,
         storeUrl: document.getElementById('cfgStoreUrl').value.trim(),
@@ -1445,6 +1573,7 @@ Rastreio: ${getTrackLink(o.id)}`;
         document.getElementById('cfgAddress').value = config.address || '';
         document.getElementById('cfgFee').value = config.fee ?? 5;
         document.getElementById('cfgPix').value = config.pix || '';
+        document.getElementById('cfgDeletePassword').value = config.deletePassword || '';
         document.getElementById('cfgOpenTime').value = config.openTime || '';
         document.getElementById('cfgCloseTime').value = config.closeTime || '';
         document.getElementById('cfgStoreUrl').value = config.storeUrl || '';
