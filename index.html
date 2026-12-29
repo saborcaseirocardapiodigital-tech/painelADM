@@ -9,96 +9,615 @@
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
   <style>
-    :root { --sidebar-bg: #171717; --sidebar-hover: #262626; --red: #d91424; --red-dark: #b30e1c; --bg: #f3f4f6; --card: #ffffff; --text: #1f2937; --muted: #6b7280; --border: #e5e7eb; --green: #16a34a; --yellow: #eab308; --blue: #2563eb; --purple: #7c3aed; }
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Inter', sans-serif; }
-    body { background: var(--bg); color: var(--text); display: flex; min-height: 100vh; overflow-x: hidden; font-size: 15px; }
-    #loginScreen { position: fixed; inset: 0; background: #171717; display: flex; align-items: center; justify-content: center; padding: 20px; z-index: 500; }
-    .login-box { background: #fff; border-radius: 14px; padding: 28px 24px; width: 100%; max-width: 390px; text-align: center; }
-    .login-box h2 { font-size: 21px; font-weight: 800; margin-bottom: 4px; }
-    .login-box p { font-size: 14px; color: var(--muted); margin-bottom: 18px; }
-    .login-box .form-group { text-align: left; margin-bottom: 12px; }
-    .login-err { color: var(--red); font-size: 13.5px; font-weight: 600; margin-top: 10px; min-height: 18px; }
-    #panelApp { display: none; width: 100%; }
-    .sidebar { width: 250px; background: var(--sidebar-bg); color: #fff; display: flex; flex-direction: column; position: fixed; inset: 0 auto 0 0; z-index: 100; transition: transform 0.25s ease; }
-    .brand { padding: 18px 14px; text-align: center; border-bottom: 1px solid #2b2b2b; }
-    .brand-logo { width: 62px; height: 62px; border-radius: 50%; margin: 0 auto 8px; overflow: hidden; border: 2px solid #facc15; cursor: pointer; }
-    .brand-logo img { width: 100%; height: 100%; object-fit: cover; }
-    .brand h2 { font-size: 16px; font-weight: 800; color: #facc15; }
-    .nav { padding: 10px; flex: 1; overflow-y: auto; }
-    .nav-item { display: flex; align-items: center; gap: 11px; padding: 12px 14px; border-radius: 8px; color: #d1d5db; font-size: 14.5px; font-weight: 500; margin-bottom: 4px; cursor: pointer; }
-    .nav-item:hover { background: var(--sidebar-hover); color: #fff; }
-    .nav-item.active { background: var(--red); color: #fff; font-weight: 600; }
-    .badge-count { margin-left: auto; background: var(--red); color: #fff; font-size: 12px; font-weight: 800; padding: 2px 8px; border-radius: 999px; }
-    .nav-item.active .badge-count { background: #fff; color: var(--red); }
-    .main { flex: 1; margin-left: 250px; display: flex; flex-direction: column; min-width: 0; }
-    .topbar { min-height: 66px; background: var(--card); border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; padding: 10px 20px; position: sticky; top: 0; z-index: 50; gap: 10px; flex-wrap: wrap; }
-    .topbar strong { font-size: 17px; }
-    .topbar-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-    .menu-toggle { display: none; background: none; border: none; font-size: 22px; cursor: pointer; }
-    .content { padding: 18px; max-width: 1320px; width: 100%; margin: 0 auto; }
-    .section { display: none; }
-    .section.active { display: block; }
-    .hero-red { background: linear-gradient(100deg, var(--red), var(--red-dark)); color: #fff; border-radius: 14px; padding: 20px 22px; display: flex; align-items: center; justify-content: space-between; gap: 14px; margin-bottom: 18px; flex-wrap: wrap; }
-    .hero-red h1 { font-size: 22px; font-weight: 800; }
-    .hero-red p { font-size: 14px; opacity: 0.95; margin-top: 4px; }
-    .btn { border: none; border-radius: 8px; padding: 10px 15px; font-size: 14px; font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; gap: 7px; }
-    .btn-green { background: var(--green); color: #fff; }
-    .btn-red { background: var(--red); color: #fff; }
-    .btn-blue { background: var(--blue); color: #fff; }
-    .btn-light { background: #fff; color: var(--text); border: 1px solid var(--border); }
-    .btn-sm { padding: 8px 11px; font-size: 13px; }
-    .kpi-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-bottom: 18px; }
-    .kpi-card { background: var(--card); border-radius: 12px; padding: 16px; display: flex; align-items: center; gap: 12px; border: 1px solid var(--border); }
-    .kpi-icon { width: 48px; height: 48px; border-radius: 12px; display: grid; place-items: center; font-size: 20px; color: #fff; flex-shrink: 0; }
-    .kpi-label { font-size: 13px; color: var(--muted); font-weight: 600; }
-    .kpi-value { font-size: 24px; font-weight: 800; margin-top: 2px; }
-    .card { background: var(--card); border-radius: 12px; padding: 18px; border: 1px solid var(--border); margin-bottom: 16px; }
-    .card-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; gap: 10px; flex-wrap: wrap; font-size: 16px; }
-    .table-wrap { overflow-x: auto; }
-    table { width: 100%; border-collapse: collapse; min-width: 760px; }
-    th, td { padding: 12px 11px; text-align: left; border-bottom: 1px solid var(--border); font-size: 14px; vertical-align: top; }
-    th { font-size: 12.5px; text-transform: uppercase; color: var(--muted); background: #f9fafb; }
-    .dish-img { width: 60px; height: 46px; object-fit: cover; border-radius: 8px; }
-    .pill { display: inline-block; padding: 4px 11px; border-radius: 999px; font-size: 12.5px; font-weight: 700; }
-    .pill-green { background: #dcfce7; color: #15803d; }
-    .pill-yellow { background: #fef9c3; color: #a16207; }
-    .pill-blue { background: #dbeafe; color: #1d4ed8; }
-    .pill-red { background: #fee2e2; color: #b91c1c; }
-    .switch { position: relative; display: inline-block; width: 44px; height: 24px; }
-    .switch input { opacity: 0; width: 0; height: 0; }
-    .slider { position: absolute; cursor: pointer; inset: 0; background: #cbd5e1; transition: 0.25s; border-radius: 999px; }
-    .slider:before { position: absolute; content: ""; height: 18px; width: 18px; left: 3px; bottom: 3px; background: #fff; transition: 0.25s; border-radius: 50%; }
-    input:checked + .slider { background: var(--green); }
-    input:checked + .slider:before { transform: translateX(20px); }
-    .form-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
-    .form-group { display: flex; flex-direction: column; gap: 5px; }
-    .form-group label { font-size: 13.5px; font-weight: 600; color: var(--text); }
-    .form-group.full { grid-column: 1 / -1; }
-    input, select, textarea { padding: 10px 12px; border: 1px solid var(--border); border-radius: 8px; font-size: 14.5px; background: #fff; }
-    .modal-backdrop { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.55); z-index: 200; place-items: center; padding: 16px; overflow-y: auto; }
-    .modal-backdrop.open { display: grid; }
-    .modal { background: #fff; border-radius: 14px; width: 100%; max-width: 520px; padding: 20px; max-height: 92vh; overflow-y: auto; }
-    .receipt-paper { font-family: 'Courier New', monospace; font-size: 13.5px; line-height: 1.45; background: #fffdf5; border: 1px dashed #9ca3af; padding: 14px; border-radius: 8px; white-space: pre-wrap; color: #111; }
-    .toast { position: fixed; bottom: 20px; right: 20px; background: #111827; color: #fff; padding: 12px 18px; border-radius: 10px; font-size: 14px; font-weight: 600; display: none; z-index: 300; max-width: 360px; }
-    .sidebar-overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.45); z-index: 90; }
-    .action-stack { display: flex; flex-direction: column; gap: 7px; min-width: 165px; }
-    @media print {
-      body * { visibility: hidden !important; }
-      #admReceiptArea, #admReceiptArea * { visibility: visible !important; }
-      #admReceiptArea { position: fixed !important; left: 0 !important; top: 0 !important; width: 80mm !important; border: none !important; background: #fff !important; }
+    :root {
+      --sidebar-bg: #171717;
+      --sidebar-hover: #262626;
+      --red: #d91424;
+      --red-dark: #b30e1c;
+      --bg: #f3f4f6;
+      --card: #ffffff;
+      --text: #1f2937;
+      --muted: #6b7280;
+      --border: #e5e7eb;
+      --green: #16a34a;
+      --yellow: #eab308;
+      --blue: #2563eb;
+      --purple: #7c3aed;
     }
-    @media (max-width: 1024px) { .kpi-grid { grid-template-columns: repeat(2, 1fr); } }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Inter', sans-serif;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      display: flex;
+      min-height: 100vh;
+      overflow-x: hidden;
+      font-size: 15px;
+    }
+
+    #loginScreen {
+      position: fixed;
+      inset: 0;
+      background: #171717;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 500;
+    }
+
+    .login-box {
+      background: #fff;
+      border-radius: 14px;
+      padding: 28px 24px;
+      width: 100%;
+      max-width: 390px;
+      text-align: center;
+    }
+
+    .login-box h2 {
+      font-size: 21px;
+      font-weight: 800;
+      margin-bottom: 4px;
+    }
+
+    .login-box p {
+      font-size: 14px;
+      color: var(--muted);
+      margin-bottom: 18px;
+    }
+
+    .login-box .form-group {
+      text-align: left;
+      margin-bottom: 12px;
+    }
+
+    .login-err {
+      color: var(--red);
+      font-size: 13.5px;
+      font-weight: 600;
+      margin-top: 10px;
+      min-height: 18px;
+    }
+
+    #panelApp {
+      display: none;
+      width: 100%;
+    }
+
+    .sidebar {
+      width: 250px;
+      background: var(--sidebar-bg);
+      color: #fff;
+      display: flex;
+      flex-direction: column;
+      position: fixed;
+      inset: 0 auto 0 0;
+      z-index: 100;
+      transition: transform 0.25s ease;
+    }
+
+    .brand {
+      padding: 18px 14px;
+      text-align: center;
+      border-bottom: 1px solid #2b2b2b;
+    }
+
+    .brand-logo {
+      width: 62px;
+      height: 62px;
+      border-radius: 50%;
+      margin: 0 auto 8px;
+      overflow: hidden;
+      border: 2px solid #facc15;
+      cursor: pointer;
+    }
+
+    .brand-logo img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .brand h2 {
+      font-size: 16px;
+      font-weight: 800;
+      color: #facc15;
+    }
+
+    .nav {
+      padding: 10px;
+      flex: 1;
+      overflow-y: auto;
+    }
+
+    .nav-item {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      padding: 12px 14px;
+      border-radius: 8px;
+      color: #d1d5db;
+      font-size: 14.5px;
+      font-weight: 500;
+      margin-bottom: 4px;
+      cursor: pointer;
+    }
+
+    .nav-item:hover {
+      background: var(--sidebar-hover);
+      color: #fff;
+    }
+
+    .nav-item.active {
+      background: var(--red);
+      color: #fff;
+      font-weight: 600;
+    }
+
+    .badge-count {
+      margin-left: auto;
+      background: var(--red);
+      color: #fff;
+      font-size: 12px;
+      font-weight: 800;
+      padding: 2px 8px;
+      border-radius: 999px;
+    }
+
+    .nav-item.active .badge-count {
+      background: #fff;
+      color: var(--red);
+    }
+
+    .main {
+      flex: 1;
+      margin-left: 250px;
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+
+    .topbar {
+      min-height: 66px;
+      background: var(--card);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 20px;
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .topbar strong {
+      font-size: 17px;
+    }
+
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .menu-toggle {
+      display: none;
+      background: none;
+      border: none;
+      font-size: 22px;
+      cursor: pointer;
+    }
+
+    .content {
+      padding: 18px;
+      max-width: 1320px;
+      width: 100%;
+      margin: 0 auto;
+    }
+
+    .section {
+      display: none;
+    }
+
+    .section.active {
+      display: block;
+    }
+
+    .hero-red {
+      background: linear-gradient(100deg, var(--red), var(--red-dark));
+      color: #fff;
+      border-radius: 14px;
+      padding: 20px 22px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      margin-bottom: 18px;
+      flex-wrap: wrap;
+    }
+
+    .hero-red h1 {
+      font-size: 22px;
+      font-weight: 800;
+    }
+
+    .hero-red p {
+      font-size: 14px;
+      opacity: 0.95;
+      margin-top: 4px;
+    }
+
+    .btn {
+      border: none;
+      border-radius: 8px;
+      padding: 10px 15px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .btn-green {
+      background: var(--green);
+      color: #fff;
+    }
+
+    .btn-red {
+      background: var(--red);
+      color: #fff;
+    }
+
+    .btn-blue {
+      background: var(--blue);
+      color: #fff;
+    }
+
+    .btn-light {
+      background: #fff;
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+
+    .btn-sm {
+      padding: 8px 11px;
+      font-size: 13px;
+    }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 14px;
+      margin-bottom: 18px;
+    }
+
+    .kpi-card {
+      background: var(--card);
+      border-radius: 12px;
+      padding: 16px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      border: 1px solid var(--border);
+    }
+
+    .kpi-icon {
+      width: 48px;
+      height: 48px;
+      border-radius: 12px;
+      display: grid;
+      place-items: center;
+      font-size: 20px;
+      color: #fff;
+      flex-shrink: 0;
+    }
+
+    .kpi-label {
+      font-size: 13px;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .kpi-value {
+      font-size: 24px;
+      font-weight: 800;
+      margin-top: 2px;
+    }
+
+    .card {
+      background: var(--card);
+      border-radius: 12px;
+      padding: 18px;
+      border: 1px solid var(--border);
+      margin-bottom: 16px;
+    }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+      gap: 10px;
+      flex-wrap: wrap;
+      font-size: 16px;
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 760px;
+    }
+
+    th, td {
+      padding: 12px 11px;
+      text-align: left;
+      border-bottom: 1px solid var(--border);
+      font-size: 14px;
+      vertical-align: top;
+    }
+
+    th {
+      font-size: 12.5px;
+      text-transform: uppercase;
+      color: var(--muted);
+      background: #f9fafb;
+    }
+
+    .dish-img {
+      width: 60px;
+      height: 46px;
+      object-fit: cover;
+      border-radius: 8px;
+    }
+
+    .pill {
+      display: inline-block;
+      padding: 4px 11px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      font-weight: 700;
+    }
+
+    .pill-green {
+      background: #dcfce7;
+      color: #15803d;
+    }
+
+    .pill-yellow {
+      background: #fef9c3;
+      color: #a16207;
+    }
+
+    .pill-blue {
+      background: #dbeafe;
+      color: #1d4ed8;
+    }
+
+    .pill-red {
+      background: #fee2e2;
+      color: #b91c1c;
+    }
+
+    .switch {
+      position: relative;
+      display: inline-block;
+      width: 44px;
+      height: 24px;
+    }
+
+    .switch input {
+      opacity: 0;
+      width: 0;
+      height: 0;
+    }
+
+    .slider {
+      position: absolute;
+      cursor: pointer;
+      inset: 0;
+      background: #cbd5e1;
+      transition: 0.25s;
+      border-radius: 999px;
+    }
+
+    .slider:before {
+      position: absolute;
+      content: "";
+      height: 18px;
+      width: 18px;
+      left: 3px;
+      bottom: 3px;
+      background: #fff;
+      transition: 0.25s;
+      border-radius: 50%;
+    }
+
+    input:checked + .slider {
+      background: var(--green);
+    }
+
+    input:checked + .slider:before {
+      transform: translateX(20px);
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .form-group label {
+      font-size: 13.5px;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .form-group.full {
+      grid-column: 1 / -1;
+    }
+
+    input, select, textarea {
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 14.5px;
+      background: #fff;
+    }
+
+    .modal-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.55);
+      z-index: 200;
+      place-items: center;
+      padding: 16px;
+      overflow-y: auto;
+    }
+
+    .modal-backdrop.open {
+      display: grid;
+    }
+
+    .modal {
+      background: #fff;
+      border-radius: 14px;
+      width: 100%;
+      max-width: 520px;
+      padding: 20px;
+      max-height: 92vh;
+      overflow-y: auto;
+    }
+
+    .receipt-paper {
+      font-family: 'Courier New', monospace;
+      font-size: 13.5px;
+      line-height: 1.45;
+      background: #fffdf5;
+      border: 1px dashed #9ca3af;
+      padding: 14px;
+      border-radius: 8px;
+      white-space: pre-wrap;
+      color: #111;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      background: #111827;
+      color: #fff;
+      padding: 12px 18px;
+      border-radius: 10px;
+      font-size: 14px;
+      font-weight: 600;
+      display: none;
+      z-index: 300;
+      max-width: 360px;
+    }
+
+    .sidebar-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.45);
+      z-index: 90;
+    }
+
+    .action-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      min-width: 165px;
+    }
+
+    @media print {
+      body * {
+        visibility: hidden !important;
+      }
+
+      #admReceiptArea, #admReceiptArea * {
+        visibility: visible !important;
+      }
+
+      #admReceiptArea {
+        position: fixed !important;
+        left: 0 !important;
+        top: 0 !important;
+        width: 80mm !important;
+        border: none !important;
+        background: #fff !important;
+      }
+    }
+
+    @media (max-width: 1024px) {
+      .kpi-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
     @media (max-width: 768px) {
-      body { font-size: 16px; }
-      .sidebar { transform: translateX(-100%); width: 265px; }
-      .sidebar.open { transform: translateX(0); }
-      .sidebar-overlay.open { display: block; }
-      .main { margin-left: 0; }
-      .menu-toggle { display: inline-block; }
-      .form-grid { grid-template-columns: 1fr; }
-      .hero-red h1 { font-size: 20px; }
-      .kpi-value { font-size: 22px; }
-      th, td { font-size: 14.5px; }
+      body {
+        font-size: 16px;
+      }
+
+      .sidebar {
+        transform: translateX(-100%);
+        width: 265px;
+      }
+
+      .sidebar.open {
+        transform: translateX(0);
+      }
+
+      .sidebar-overlay.open {
+        display: block;
+      }
+
+      .main {
+        margin-left: 0;
+      }
+
+      .menu-toggle {
+        display: inline-block;
+      }
+
+      .form-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .hero-red h1 {
+        font-size: 20px;
+      }
+
+      .kpi-value {
+        font-size: 22px;
+      }
+
+      th, td {
+        font-size: 14.5px;
+      }
     }
   </style>
 </head>
@@ -108,8 +627,14 @@
       <h2>Restaurante Sabor Caseiro</h2>
       <p>Login do Administrador</p>
       <form onsubmit="handleAdminLogin(event)">
-        <div class="form-group"><label>E-mail</label><input id="loginEmail" type="email" required autocomplete="username"></div>
-        <div class="form-group"><label>Senha</label><input id="loginPassword" type="password" required autocomplete="current-password"></div>
+        <div class="form-group">
+          <label>E-mail</label>
+          <input id="loginEmail" type="email" required autocomplete="username">
+        </div>
+        <div class="form-group">
+          <label>Senha</label>
+          <input id="loginPassword" type="password" required autocomplete="current-password">
+        </div>
         <button class="btn btn-red" style="width:100%;justify-content:center;" type="submit">Entrar</button>
         <div class="login-err" id="loginErr"></div>
       </form>
@@ -122,7 +647,9 @@
 
     <aside class="sidebar" id="sidebar">
       <div class="brand">
-        <div class="brand-logo" onclick="document.getElementById('logoFileInput').click()"><img id="sidebarLogoImg" src="food.png" alt="Logo"></div>
+        <div class="brand-logo" onclick="document.getElementById('logoFileInput').click()">
+          <img id="sidebarLogoImg" src="food.png" alt="Logo">
+        </div>
         <h2 id="sidebarName">Restaurante Sabor Caseiro</h2>
       </div>
       <nav class="nav">
@@ -146,7 +673,9 @@
         </div>
         <div class="topbar-actions">
           <span class="pill pill-green" id="storeScheduleBadge"><i class="fa-solid fa-clock"></i> Horário livre</span>
-          <button class="btn btn-light btn-sm" id="soundToggleBtn" onclick="toggleSoundMute()"><i class="fa-solid fa-volume-high"></i> Som ligado</button>
+          <button class="btn btn-light btn-sm" id="soundToggleBtn" onclick="toggleSoundMute()">
+            <i class="fa-solid fa-volume-high"></i> Som ligado
+          </button>
           <span class="pill pill-green"><i class="fa-solid fa-cloud"></i> Firestore Online</span>
         </div>
       </header>
@@ -154,7 +683,10 @@
       <main class="content">
         <section class="section active" id="dashboard">
           <div class="hero-red">
-            <div><h1>Dashboard do Dia (Tempo Real)</h1><p>Faturamento e pedidos calculados diretamente das entregas e vendas de hoje.</p></div>
+            <div>
+              <h1>Dashboard do Dia (Tempo Real)</h1>
+              <p>Faturamento e pedidos calculados diretamente das entregas e vendas de hoje.</p>
+            </div>
             <select id="dashPeriod" onchange="renderDashboard()">
               <option value="diario">Diário</option>
               <option value="semanal">Semanal</option>
@@ -162,10 +694,22 @@
             </select>
           </div>
           <div class="kpi-grid">
-            <div class="kpi-card"><div class="kpi-icon" style="background:var(--red)"><i class="fa-solid fa-utensils"></i></div><div><div class="kpi-label">Pedidos Hoje</div><div class="kpi-value" id="kpiOrdersToday">0</div></div></div>
-            <div class="kpi-card"><div class="kpi-icon" style="background:var(--green)"><i class="fa-solid fa-sack-dollar"></i></div><div><div class="kpi-label">Faturamento Hoje</div><div class="kpi-value" id="kpiRevenueToday">R$ 0,00</div></div></div>
-            <div class="kpi-card"><div class="kpi-icon" style="background:var(--blue)"><i class="fa-solid fa-users"></i></div><div><div class="kpi-label">Clientes Ativos</div><div class="kpi-value" id="kpiActiveClients">0</div></div></div>
-            <div class="kpi-card"><div class="kpi-icon" style="background:var(--yellow)"><i class="fa-solid fa-star"></i></div><div><div class="kpi-label">Avaliação Média</div><div class="kpi-value" id="kpiAvgRating">0,0</div></div></div>
+            <div class="kpi-card">
+              <div class="kpi-icon" style="background:var(--red)"><i class="fa-solid fa-utensils"></i></div>
+              <div><div class="kpi-label">Pedidos Hoje</div><div class="kpi-value" id="kpiOrdersToday">0</div></div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-icon" style="background:var(--green)"><i class="fa-solid fa-sack-dollar"></i></div>
+              <div><div class="kpi-label">Faturamento Hoje</div><div class="kpi-value" id="kpiRevenueToday">R$ 0,00</div></div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-icon" style="background:var(--blue)"><i class="fa-solid fa-users"></i></div>
+              <div><div class="kpi-label">Clientes Ativos</div><div class="kpi-value" id="kpiActiveClients">0</div></div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-icon" style="background:var(--yellow)"><i class="fa-solid fa-star"></i></div>
+              <div><div class="kpi-label">Avaliação Média</div><div class="kpi-value" id="kpiAvgRating">0,0</div></div>
+            </div>
           </div>
           <div class="card">
             <div class="card-header"><strong id="dashChartTitle">Vendas — Diário</strong></div>
@@ -175,44 +719,142 @@
 
         <section class="section" id="cardapio">
           <div class="hero-red">
-            <div><h1>Cardápio e Bebidas</h1><p>Sincronizado com o Firestore para todos os clientes.</p></div>
+            <div>
+              <h1>Cardápio e Bebidas</h1>
+              <p>Sincronizado com o Firestore para todos os clientes. Itens desativados ficam ocultos no cardápio digital.</p>
+            </div>
             <button class="btn btn-light" onclick="openDishModal('prato')"><i class="fa-solid fa-plus"></i> Novo Item</button>
           </div>
-          <div class="card"><div class="card-header"><strong>Pratos</strong></div><div class="table-wrap"><table><thead><tr><th>Foto</th><th>Nome</th><th>Descrição</th><th>Valor</th><th>Status</th><th>Ações</th></tr></thead><tbody id="menuTableBody"></tbody></table></div></div>
-          <div class="card"><div class="card-header"><strong>Bebidas</strong></div><div class="table-wrap"><table><thead><tr><th>Foto</th><th>Nome</th><th>Descrição</th><th>Valor</th><th>Status</th><th>Ações</th></tr></thead><tbody id="drinksTableBody"></tbody></table></div></div>
+          <div class="card">
+            <div class="card-header"><strong>Pratos</strong></div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr><th>Foto</th><th>Nome</th><th>Descrição</th><th>Valor</th><th>Ativo</th><th>Ações</th></tr>
+                </thead>
+                <tbody id="menuTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-header"><strong>Bebidas</strong></div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr><th>Foto</th><th>Nome</th><th>Descrição</th><th>Valor</th><th>Ativo</th><th>Ações</th></tr>
+                </thead>
+                <tbody id="drinksTableBody"></tbody>
+              </table>
+            </div>
+          </div>
         </section>
 
         <section class="section" id="pedidos">
-          <div class="hero-red"><div><h1>Pedidos em Andamento</h1><p>Confirme o Pix para liberar o cliente automaticamente, avance para <strong>Saiu para entrega</strong> ou marque <strong>Entregue</strong>.</p></div></div>
-          <div class="card"><div class="table-wrap"><table><thead><tr><th>Código / Cliente</th><th>Itens</th><th>Total</th><th>Pagamento</th><th>Status</th><th>Ações</th></tr></thead><tbody id="ordersTableBody"></tbody></table></div></div>
+          <div class="hero-red">
+            <div>
+              <h1>Pedidos em Andamento</h1>
+              <p>Confirme o Pix para liberar o cliente automaticamente, avance para <strong>Saiu para entrega</strong> ou marque <strong>Entregue</strong>.</p>
+            </div>
+          </div>
+          <div class="card">
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr><th>Código / Cliente</th><th>Itens</th><th>Total</th><th>Pagamento</th><th>Status</th><th>Ações</th></tr>
+                </thead>
+                <tbody id="ordersTableBody"></tbody>
+              </table>
+            </div>
+          </div>
         </section>
 
         <section class="section" id="entregues">
-          <div class="hero-red"><div><h1>Pedidos Finalizados / Entregues</h1><p>Histórico de entregas concluídas que compõem os relatórios.</p></div></div>
-          <div class="card"><div class="table-wrap"><table><thead><tr><th>Código / Cliente</th><th>Itens</th><th>Total</th><th>Entregue em</th></tr></thead><tbody id="deliveredTableBody"></tbody></table></div></div>
+          <div class="hero-red">
+            <div>
+              <h1>Pedidos Finalizados / Entregues</h1>
+              <p>Histórico de entregas concluídas que compõem os relatórios.</p>
+            </div>
+          </div>
+          <div class="card">
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr><th>Código / Cliente</th><th>Itens</th><th>Total</th><th>Entregue em</th></tr>
+                </thead>
+                <tbody id="deliveredTableBody"></tbody>
+              </table>
+            </div>
+          </div>
         </section>
 
         <section class="section" id="clientes">
-          <div class="hero-red"><div><h1>Clientes Cadastrados e Ativos</h1><p>Apenas clientes com cadastro ativo no Firestore.</p></div></div>
-          <div class="card"><div class="table-wrap"><table><thead><tr><th>Nome</th><th>Telefone</th><th>Pedidos</th><th>Status</th></tr></thead><tbody id="clientsTableBody"></tbody></table></div></div>
+          <div class="hero-red">
+            <div>
+              <h1>Clientes Cadastrados e Ativos</h1>
+              <p>Apenas clientes com cadastro ativo no Firestore.</p>
+            </div>
+          </div>
+          <div class="card">
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr><th>Nome</th><th>Telefone</th><th>Pedidos</th><th>Status</th></tr>
+                </thead>
+                <tbody id="clientsTableBody"></tbody>
+              </table>
+            </div>
+          </div>
         </section>
 
         <section class="section" id="avaliacoes">
-          <div class="hero-red"><div><h1>Avaliações dos Clientes</h1><p>Feedback enviado após os pedidos.</p></div></div>
-          <div class="card"><div class="table-wrap"><table><thead><tr><th>Pedido</th><th>Cliente</th><th>Nota</th><th>Comentário</th></tr></thead><tbody id="reviewsTableBody"></tbody></table></div></div>
+          <div class="hero-red">
+            <div>
+              <h1>Avaliações dos Clientes</h1>
+              <p>Feedback enviado após os pedidos.</p>
+            </div>
+          </div>
+          <div class="card">
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr><th>Pedido</th><th>Cliente</th><th>Nota</th><th>Comentário</th></tr>
+                </thead>
+                <tbody id="reviewsTableBody"></tbody>
+              </table>
+            </div>
+          </div>
         </section>
 
         <section class="section" id="relatorios">
-          <div class="hero-red"><div><h1>Relatórios (Diário, Semanal e Mensal)</h1><p>Calculados com base nos pedidos entregues.</p></div></div>
+          <div class="hero-red">
+            <div>
+              <h1>Relatórios (Diário, Semanal e Mensal)</h1>
+              <p>Calculados com base nos pedidos entregues.</p>
+            </div>
+          </div>
           <div class="kpi-grid" style="grid-template-columns:repeat(3,1fr);">
-            <div class="kpi-card"><div class="kpi-icon" style="background:var(--green)"><i class="fa-solid fa-calendar-day"></i></div><div><div class="kpi-label">Diário (Entregues)</div><div class="kpi-value" id="repDaily">R$ 0,00</div></div></div>
-            <div class="kpi-card"><div class="kpi-icon" style="background:var(--blue)"><i class="fa-solid fa-calendar-week"></i></div><div><div class="kpi-label">Semanal (Entregues)</div><div class="kpi-value" id="repWeekly">R$ 0,00</div></div></div>
-            <div class="kpi-card"><div class="kpi-icon" style="background:var(--purple)"><i class="fa-solid fa-calendar"></i></div><div><div class="kpi-label">Mensal (Entregues)</div><div class="kpi-value" id="repMonthly">R$ 0,00</div></div></div>
+            <div class="kpi-card">
+              <div class="kpi-icon" style="background:var(--green)"><i class="fa-solid fa-calendar-day"></i></div>
+              <div><div class="kpi-label">Diário (Entregues)</div><div class="kpi-value" id="repDaily">R$ 0,00</div></div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-icon" style="background:var(--blue)"><i class="fa-solid fa-calendar-week"></i></div>
+              <div><div class="kpi-label">Semanal (Entregues)</div><div class="kpi-value" id="repWeekly">R$ 0,00</div></div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-icon" style="background:var(--purple)"><i class="fa-solid fa-calendar"></i></div>
+              <div><div class="kpi-label">Mensal (Entregues)</div><div class="kpi-value" id="repMonthly">R$ 0,00</div></div>
+            </div>
           </div>
         </section>
 
         <section class="section" id="configuracoes">
-          <div class="hero-red"><div><h1>Configurações</h1><p>Salvas em <code>config/store</code> no Firestore.</p></div></div>
+          <div class="hero-red">
+            <div>
+              <h1>Configurações</h1>
+              <p>Salvas em <code>config/store</code> no Firestore.</p>
+            </div>
+          </div>
           <div class="card">
             <form onsubmit="saveConfig(event)" class="form-grid">
               <div class="form-group"><label>Nome</label><input id="cfgName" required></div>
@@ -222,8 +864,13 @@
               <div class="form-group"><label>Chave Pix</label><input id="cfgPix"></div>
               <div class="form-group"><label>Abertura Automática (openTime)</label><input type="time" id="cfgOpenTime"></div>
               <div class="form-group"><label>Fechamento Automático (closeTime)</label><input type="time" id="cfgCloseTime"></div>
-              <div class="form-group full"><label>URL do Cardápio Digital (para link de rastreio)</label><input id="cfgStoreUrl" placeholder="https://usuario.github.io/cardapiodigital/"></div>
-              <div class="form-group full" style="align-items:flex-end;"><button class="btn btn-red" type="submit">Salvar no Firestore</button></div>
+              <div class="form-group full">
+                <label>URL do Cardápio Digital (para link de rastreio)</label>
+                <input id="cfgStoreUrl" placeholder="https://usuario.github.io/cardapiodigital/">
+              </div>
+              <div class="form-group full" style="align-items:flex-end;">
+                <button class="btn btn-red" type="submit">Salvar no Firestore</button>
+              </div>
             </form>
           </div>
         </section>
@@ -234,10 +881,19 @@
   <!-- MODAL PRATO/BEBIDA -->
   <div class="modal-backdrop" id="dishModal">
     <div class="modal">
-      <div class="card-header"><strong id="modalTitle">Adicionar Item</strong><button class="btn btn-light btn-sm" onclick="closeDishModal()">X</button></div>
+      <div class="card-header">
+        <strong id="modalTitle">Adicionar Item</strong>
+        <button class="btn btn-light btn-sm" onclick="closeDishModal()">X</button>
+      </div>
       <form onsubmit="saveDish(event)" class="form-grid">
         <input type="hidden" id="dishId">
-        <div class="form-group"><label>Categoria</label><select id="dishCategory"><option value="prato">Prato</option><option value="bebida">Bebida</option></select></div>
+        <div class="form-group">
+          <label>Categoria</label>
+          <select id="dishCategory">
+            <option value="prato">Prato</option>
+            <option value="bebida">Bebida</option>
+          </select>
+        </div>
         <div class="form-group"><label>Promoção</label><input id="dishPromo" placeholder="-10%"></div>
         <div class="form-group full"><label>Nome</label><input id="dishName" required></div>
         <div class="form-group full"><label>Descrição</label><textarea id="dishDesc" rows="2" required></textarea></div>
@@ -259,7 +915,10 @@
   <!-- MODAL RECIBO TÉRMICO -->
   <div class="modal-backdrop" id="receiptModal">
     <div class="modal">
-      <div class="card-header"><strong>Recibo Térmico</strong><button class="btn btn-light btn-sm" onclick="closeReceiptModal()">X</button></div>
+      <div class="card-header">
+        <strong>Recibo Térmico</strong>
+        <button class="btn btn-light btn-sm" onclick="closeReceiptModal()">X</button>
+      </div>
       <div class="receipt-paper" id="admReceiptArea" style="margin-bottom:12px;"></div>
       <div style="display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;">
         <button class="btn btn-light" onclick="window.print()"><i class="fa-solid fa-print"></i> Imprimir</button>
@@ -274,11 +933,20 @@
     import { auth, db } from "./firebase-config.js";
     import { onAuthStateChanged, signInWithEmailAndPassword, signOut } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-auth.js";
     import {
-      collection, doc, setDoc, addDoc, updateDoc, deleteDoc,
-      onSnapshot, query, orderBy, serverTimestamp
+      collection,
+      doc,
+      setDoc,
+      addDoc,
+      updateDoc,
+      deleteDoc,
+      onSnapshot,
+      query,
+      orderBy,
+      serverTimestamp
     } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-firestore.js";
 
     const WHATSAPP_TARGET = '5598985742880';
+
     let catalog = [];
     let orders = [];
     let clients = [];
@@ -294,6 +962,7 @@
       closeTime: '',
       storeUrl: ''
     };
+
     let dashChart = null;
     let dishImageData = '';
     let unsubs = [];
@@ -301,7 +970,15 @@
     let soundMuted = localStorage.getItem('adm_sound_muted') === '1';
 
     const fmt = v => 'R$ ' + Number(v || 0).toFixed(2).replace('.', ',');
-    const showToast = msg => { const t = document.getElementById('toast'); t.textContent = msg; t.style.display = 'block'; clearTimeout(window._t); window._t = setTimeout(() => t.style.display = 'none', 3200); };
+
+    const showToast = msg => {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.style.display = 'block';
+      clearTimeout(window._t);
+      window._t = setTimeout(() => { t.style.display = 'none'; }, 3200);
+    };
+
     const toDate = ts => ts?.toDate ? ts.toDate() : (ts ? new Date(ts) : null);
 
     function playOrderChime() {
@@ -342,6 +1019,7 @@
         ? '<i class="fa-solid fa-volume-xmark"></i> Mudo'
         : '<i class="fa-solid fa-volume-high"></i> Som ligado';
     }
+
     window.toggleSoundMute = () => {
       soundMuted = !soundMuted;
       localStorage.setItem('adm_sound_muted', soundMuted ? '1' : '0');
@@ -352,6 +1030,7 @@
       }
       showToast(soundMuted ? 'Alerta sonoro silenciado.' : 'Alerta sonoro ativado.');
     };
+
     syncSoundBtn();
 
     function updateScheduleBadge() {
@@ -374,12 +1053,17 @@
       e.preventDefault();
       document.getElementById('loginErr').textContent = '';
       try {
-        await signInWithEmailAndPassword(auth, document.getElementById('loginEmail').value.trim(), document.getElementById('loginPassword').value);
+        await signInWithEmailAndPassword(
+          auth,
+          document.getElementById('loginEmail').value.trim(),
+          document.getElementById('loginPassword').value
+        );
         if ('Notification' in window && Notification.permission === 'default') Notification.requestPermission();
       } catch (err) {
         document.getElementById('loginErr').textContent = err.code || err.message;
       }
     };
+
     window.handleAdminLogout = () => signOut(auth);
 
     document.querySelectorAll('.nav-item[data-target]').forEach(el => {
@@ -392,12 +1076,21 @@
         toggleSidebar(false);
       });
     });
-    window.toggleSidebar = open => { document.getElementById('sidebar').classList.toggle('open', open); document.getElementById('overlay').classList.toggle('open', open); };
+
+    window.toggleSidebar = open => {
+      document.getElementById('sidebar').classList.toggle('open', open);
+      document.getElementById('overlay').classList.toggle('open', open);
+    };
 
     function setDishPreview(src) {
       const prev = document.getElementById('dishPreview');
-      if (src) { prev.src = src; prev.style.display = 'block'; }
-      else { prev.src = ''; prev.style.display = 'none'; }
+      if (src) {
+        prev.src = src;
+        prev.style.display = 'block';
+      } else {
+        prev.src = '';
+        prev.style.display = 'none';
+      }
     }
 
     function compressImageToDataUrl(file, maxWidth = 640, quality = 0.72) {
@@ -436,8 +1129,13 @@
 
     window.handleDishUrlInput = () => {
       const url = document.getElementById('dishImgUrl').value.trim();
-      if (url) { dishImageData = ''; document.getElementById('dishImgFile').value = ''; setDishPreview(url); }
-      else if (!dishImageData) setDishPreview('');
+      if (url) {
+        dishImageData = '';
+        document.getElementById('dishImgFile').value = '';
+        setDishPreview(url);
+      } else if (!dishImageData) {
+        setDishPreview('');
+      }
     };
 
     function renderCatalog() {
@@ -447,12 +1145,19 @@
           <td><strong>${d.name}</strong> ${d.promo ? `<span class="pill pill-green">${d.promo}</span>` : ''}</td>
           <td>${d.desc || ''}</td>
           <td><strong>${fmt(d.price)}</strong></td>
-          <td><label class="switch"><input type="checkbox" ${d.active !== false ? 'checked' : ''} onchange="window.toggleDish('${d.id}', this.checked)"><span class="slider"></span></label></td>
+          <td>
+            <label class="switch">
+              <input type="checkbox" ${d.active !== false ? 'checked' : ''} onchange="window.toggleDish('${d.id}', this.checked)">
+              <span class="slider"></span>
+            </label>
+          </td>
           <td>
             <button class="btn btn-blue btn-sm" onclick="window.editDish('${d.id}')"><i class="fa-solid fa-pen"></i></button>
             <button class="btn btn-red btn-sm" onclick="window.deleteDish('${d.id}')"><i class="fa-solid fa-trash"></i></button>
           </td>
-        </tr>`).join('');
+        </tr>
+      `).join('');
+
       document.getElementById('menuTableBody').innerHTML = row(catalog.filter(i => i.category !== 'bebida'));
       document.getElementById('drinksTableBody').innerHTML = row(catalog.filter(i => i.category === 'bebida'));
     }
@@ -470,10 +1175,12 @@
       setDishPreview('');
       document.getElementById('dishModal').classList.add('open');
     };
+
     window.closeDishModal = () => document.getElementById('dishModal').classList.remove('open');
 
     window.editDish = id => {
-      const d = catalog.find(i => i.id === id); if (!d) return;
+      const d = catalog.find(i => i.id === id);
+      if (!d) return;
       document.getElementById('dishId').value = d.id;
       document.getElementById('dishCategory').value = d.category || 'prato';
       document.getElementById('dishPromo').value = d.promo || '';
@@ -481,8 +1188,13 @@
       document.getElementById('dishDesc').value = d.desc || '';
       document.getElementById('dishPrice').value = d.price;
       document.getElementById('dishImgFile').value = '';
-      if ((d.img || '').startsWith('data:')) { dishImageData = d.img; document.getElementById('dishImgUrl').value = ''; }
-      else { dishImageData = ''; document.getElementById('dishImgUrl').value = d.img || ''; }
+      if ((d.img || '').startsWith('data:')) {
+        dishImageData = d.img;
+        document.getElementById('dishImgUrl').value = '';
+      } else {
+        dishImageData = '';
+        document.getElementById('dishImgUrl').value = d.img || '';
+      }
       setDishPreview(d.img || '');
       document.getElementById('dishModal').classList.add('open');
     };
@@ -492,6 +1204,7 @@
       const id = document.getElementById('dishId').value;
       const urlInput = document.getElementById('dishImgUrl').value.trim();
       const finalImg = dishImageData || urlInput || 'https://images.unsplash.com/photo-1546069901-ba9599a7e63c?auto=format&fit=crop&w=400&q=80';
+      const existing = id ? catalog.find(i => i.id === id) : null;
       const payload = {
         category: document.getElementById('dishCategory').value,
         promo: document.getElementById('dishPromo').value.trim(),
@@ -499,7 +1212,7 @@
         desc: document.getElementById('dishDesc').value.trim(),
         price: parseFloat(document.getElementById('dishPrice').value),
         img: finalImg,
-        active: true
+        active: existing ? existing.active !== false : true
       };
       if (id) await updateDoc(doc(db, 'menu_items', id), payload);
       else await addDoc(collection(db, 'menu_items'), payload);
@@ -507,8 +1220,17 @@
       window.closeDishModal();
     };
 
-    window.toggleDish = async (id, active) => { await updateDoc(doc(db, 'menu_items', id), { active }); showToast(active ? 'Item ativado' : 'Marcado como esgotado'); };
-    window.deleteDish = async id => { if (confirm('Excluir item?')) { await deleteDoc(doc(db, 'menu_items', id)); showToast('Item removido.'); } };
+    window.toggleDish = async (id, active) => {
+      await updateDoc(doc(db, 'menu_items', id), { active });
+      showToast(active ? 'Item ativado no cardápio' : 'Item desativado e ocultado do cliente');
+    };
+
+    window.deleteDish = async id => {
+      if (confirm('Excluir item?')) {
+        await deleteDoc(doc(db, 'menu_items', id));
+        showToast('Item removido.');
+      }
+    };
 
     window.confirmPixPayment = async id => {
       await updateDoc(doc(db, 'orders', id), {
@@ -559,6 +1281,7 @@ Rastreio: ${getTrackLink(o.id)}`;
       };
       document.getElementById('receiptModal').classList.add('open');
     };
+
     window.closeReceiptModal = () => document.getElementById('receiptModal').classList.remove('open');
 
     function renderOrdersAndReports() {
@@ -572,30 +1295,31 @@ Rastreio: ${getTrackLink(o.id)}`;
           : o.status === 'Saiu para entrega' ? 'pill-blue'
           : o.status === 'Pendente' ? 'pill-red' : 'pill-yellow';
         return `
-        <tr>
-          <td><strong>${o.orderCode || o.id}</strong><br><small style="color:var(--muted);">${o.clientName || ''} • ${o.address || ''}</small></td>
-          <td>${o.items || ''}</td>
-          <td><strong>${fmt(o.total)}</strong></td>
-          <td>${o.pay || 'Pix'}<br><small style="color:var(--muted);">${o.paymentStatus === 'paid' ? 'Pago' : isPendingPix ? 'Aguardando Pix' : '-'}</small></td>
-          <td><span class="pill ${pillClass}">${o.status || 'Em preparo'}</span></td>
-          <td>
-            <div class="action-stack">
-              ${isPendingPix ? `<button class="btn btn-green btn-sm" onclick="window.confirmPixPayment('${o.id}')"><i class="fa-solid fa-check"></i> Confirmar Pix</button>` : ''}
-              <select onchange="window.changeOrderStatus('${o.id}', this.value)">
-                <option ${o.status === 'Aguardando confirmação do Pix' ? 'selected' : ''}>Aguardando confirmação do Pix</option>
-                <option ${o.status === 'Pagamento Confirmado!' ? 'selected' : ''}>Pagamento Confirmado!</option>
-                <option ${o.status === 'Pendente' ? 'selected' : ''}>Pendente</option>
-                <option ${o.status === 'Em preparo' ? 'selected' : ''}>Em preparo</option>
-                <option value="Saiu para entrega" ${o.status === 'Saiu para entrega' ? 'selected' : ''}>Saiu para entrega</option>
-                <option value="Entregue">Entregue</option>
-              </select>
-              <div style="display:flex;gap:6px;">
-                <button class="btn btn-blue btn-sm" style="flex:1;" onclick="window.copyTrackLink('${o.id}')" title="Copiar link de rastreio"><i class="fa-solid fa-link"></i></button>
-                <button class="btn btn-light btn-sm" style="flex:1;" onclick="window.openAdmReceipt('${o.id}')" title="Recibo térmico"><i class="fa-solid fa-receipt"></i></button>
+          <tr>
+            <td><strong>${o.orderCode || o.id}</strong><br><small style="color:var(--muted);">${o.clientName || ''} • ${o.address || ''}</small></td>
+            <td>${o.items || ''}</td>
+            <td><strong>${fmt(o.total)}</strong></td>
+            <td>${o.pay || 'Pix'}<br><small style="color:var(--muted);">${o.paymentStatus === 'paid' ? 'Pago' : isPendingPix ? 'Aguardando Pix' : '-'}</small></td>
+            <td><span class="pill ${pillClass}">${o.status || 'Em preparo'}</span></td>
+            <td>
+              <div class="action-stack">
+                ${isPendingPix ? `<button class="btn btn-green btn-sm" onclick="window.confirmPixPayment('${o.id}')"><i class="fa-solid fa-check"></i> Confirmar Pix</button>` : ''}
+                <select onchange="window.changeOrderStatus('${o.id}', this.value)">
+                  <option ${o.status === 'Aguardando confirmação do Pix' ? 'selected' : ''}>Aguardando confirmação do Pix</option>
+                  <option ${o.status === 'Pagamento Confirmado!' ? 'selected' : ''}>Pagamento Confirmado!</option>
+                  <option ${o.status === 'Pendente' ? 'selected' : ''}>Pendente</option>
+                  <option ${o.status === 'Em preparo' ? 'selected' : ''}>Em preparo</option>
+                  <option value="Saiu para entrega" ${o.status === 'Saiu para entrega' ? 'selected' : ''}>Saiu para entrega</option>
+                  <option value="Entregue">Entregue</option>
+                </select>
+                <div style="display:flex;gap:6px;">
+                  <button class="btn btn-blue btn-sm" style="flex:1;" onclick="window.copyTrackLink('${o.id}')" title="Copiar link de rastreio"><i class="fa-solid fa-link"></i></button>
+                  <button class="btn btn-light btn-sm" style="flex:1;" onclick="window.openAdmReceipt('${o.id}')" title="Recibo térmico"><i class="fa-solid fa-receipt"></i></button>
+                </div>
               </div>
-            </div>
-          </td>
-        </tr>`;
+            </td>
+          </tr>
+        `;
       }).join('') || '<tr><td colspan="6" style="text-align:center;color:var(--muted);">Nenhum pedido em andamento.</td></tr>';
 
       document.getElementById('deliveredTableBody').innerHTML = deliveredOrders.map(o => {
@@ -605,7 +1329,8 @@ Rastreio: ${getTrackLink(o.id)}`;
 
       const now = new Date();
       const startDay = new Date(now.getFullYear(), now.getMonth(), now.getDate());
-      const startWeek = new Date(startDay); startWeek.setDate(startDay.getDate() - 6);
+      const startWeek = new Date(startDay);
+      startWeek.setDate(startDay.getDate() - 6);
       const startMonth = new Date(now.getFullYear(), now.getMonth(), 1);
 
       const sumDelivered = since => deliveredOrders.reduce((s, o) => {
@@ -618,11 +1343,16 @@ Rastreio: ${getTrackLink(o.id)}`;
       document.getElementById('repWeekly').textContent = fmt(sumDelivered(startWeek));
       document.getElementById('repMonthly').textContent = fmt(sumDelivered(startMonth));
 
-      document.getElementById('kpiOrdersToday').textContent = orders.filter(o => { const dt = toDate(o.createdAt); return dt && dt >= startDay; }).length;
+      document.getElementById('kpiOrdersToday').textContent = orders.filter(o => {
+        const dt = toDate(o.createdAt);
+        return dt && dt >= startDay;
+      }).length;
       document.getElementById('kpiRevenueToday').textContent = fmt(dailyRev);
       document.getElementById('kpiActiveClients').textContent = clients.filter(c => c.active !== false).length;
 
-      const avg = reviews.length ? (reviews.reduce((s, r) => s + Number(r.stars || 0), 0) / reviews.length).toFixed(1).replace('.', ',') : '0,0';
+      const avg = reviews.length
+        ? (reviews.reduce((s, r) => s + Number(r.stars || 0), 0) / reviews.length).toFixed(1).replace('.', ',')
+        : '0,0';
       document.getElementById('kpiAvgRating').textContent = avg;
 
       window.renderDashboard(deliveredOrders);
@@ -636,20 +1366,30 @@ Rastreio: ${getTrackLink(o.id)}`;
       if (period === 'diario') {
         labels = ['Hoje'];
         const startDay = new Date(now.getFullYear(), now.getMonth(), now.getDate());
-        values = [deliveredList.reduce((s, o) => { const d = toDate(o.deliveredAt) || toDate(o.createdAt); return d && d >= startDay ? s + Number(o.total || 0) : s; }, 0)];
+        values = [deliveredList.reduce((s, o) => {
+          const d = toDate(o.deliveredAt) || toDate(o.createdAt);
+          return d && d >= startDay ? s + Number(o.total || 0) : s;
+        }, 0)];
       } else if (period === 'semanal') {
         for (let i = 6; i >= 0; i--) {
           const day = new Date(now.getFullYear(), now.getMonth(), now.getDate() - i);
-          const next = new Date(day); next.setDate(day.getDate() + 1);
+          const next = new Date(day);
+          next.setDate(day.getDate() + 1);
           labels.push(day.toLocaleDateString('pt-BR', { weekday: 'short' }));
-          values.push(deliveredList.reduce((s, o) => { const d = toDate(o.deliveredAt) || toDate(o.createdAt); return d && d >= day && d < next ? s + Number(o.total || 0) : s; }, 0));
+          values.push(deliveredList.reduce((s, o) => {
+            const d = toDate(o.deliveredAt) || toDate(o.createdAt);
+            return d && d >= day && d < next ? s + Number(o.total || 0) : s;
+          }, 0));
         }
       } else {
         for (let i = 5; i >= 0; i--) {
           const mStart = new Date(now.getFullYear(), now.getMonth() - i, 1);
           const mEnd = new Date(now.getFullYear(), now.getMonth() - i + 1, 1);
           labels.push(mStart.toLocaleDateString('pt-BR', { month: 'short' }));
-          values.push(deliveredList.reduce((s, o) => { const d = toDate(o.deliveredAt) || toDate(o.createdAt); return d && d >= mStart && d < mEnd ? s + Number(o.total || 0) : s; }, 0));
+          values.push(deliveredList.reduce((s, o) => {
+            const d = toDate(o.deliveredAt) || toDate(o.createdAt);
+            return d && d >= mStart && d < mEnd ? s + Number(o.total || 0) : s;
+          }, 0));
         }
       }
 
@@ -679,7 +1419,8 @@ Rastreio: ${getTrackLink(o.id)}`;
     };
 
     window.handleLogoUpload = async e => {
-      const file = e.target.files[0]; if (!file) return;
+      const file = e.target.files[0];
+      if (!file) return;
       try {
         const compressedLogo = await compressImageToDataUrl(file, 900, 0.78);
         await setDoc(doc(db, 'config', 'store'), { logo: compressedLogo }, { merge: true });
@@ -728,13 +1469,17 @@ Rastreio: ${getTrackLink(o.id)}`;
 
       unsubs.push(onSnapshot(collection(db, 'customers'), snap => {
         clients = snap.docs.map(d => ({ id: d.id, ...d.data() })).filter(c => c.active !== false);
-        document.getElementById('clientsTableBody').innerHTML = clients.map(c => `<tr><td><strong>${c.name || '-'}</strong></td><td>${c.phone || c.id}</td><td>${c.ordersCount || 1}</td><td><span class="pill pill-green">Ativo</span></td></tr>`).join('') || '<tr><td colspan="4" style="text-align:center;color:var(--muted);">Nenhum cliente ativo.</td></tr>';
+        document.getElementById('clientsTableBody').innerHTML =
+          clients.map(c => `<tr><td><strong>${c.name || '-'}</strong></td><td>${c.phone || c.id}</td><td>${c.ordersCount || 1}</td><td><span class="pill pill-green">Ativo</span></td></tr>`).join('') ||
+          '<tr><td colspan="4" style="text-align:center;color:var(--muted);">Nenhum cliente ativo.</td></tr>';
         renderOrdersAndReports();
       }));
 
       unsubs.push(onSnapshot(query(collection(db, 'reviews'), orderBy('createdAt', 'desc')), snap => {
         reviews = snap.docs.map(d => ({ id: d.id, ...d.data() }));
-        document.getElementById('reviewsTableBody').innerHTML = reviews.map(r => `<tr><td>${r.orderCode || '-'}</td><td><strong>${r.clientName || 'Cliente'}</strong></td><td style="color:#eab308;">${'★'.repeat(r.stars || 5)}</td><td>${r.comment || ''}</td></tr>`).join('') || '<tr><td colspan="4" style="text-align:center;color:var(--muted);">Sem avaliações ainda.</td></tr>';
+        document.getElementById('reviewsTableBody').innerHTML =
+          reviews.map(r => `<tr><td>${r.orderCode || '-'}</td><td><strong>${r.clientName || 'Cliente'}</strong></td><td style="color:#eab308;">${'★'.repeat(r.stars || 5)}</td><td>${r.comment || ''}</td></tr>`).join('') ||
+          '<tr><td colspan="4" style="text-align:center;color:var(--muted);">Sem avaliações ainda.</td></tr>';
         renderOrdersAndReports();
       }));
     }
