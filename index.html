@@ -25,94 +25,47 @@
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Inter', sans-serif; }
     body { background: var(--bg); color: var(--text); min-height: 100dvh; display: flex; }
 
-    /* Sidebar */
     .sidebar {
-      width: 245px;
-      flex-shrink: 0;
-      background: var(--sidebar);
-      color: #e5e7eb;
-      display: flex;
-      flex-direction: column;
-      position: sticky;
-      top: 0;
-      height: 100dvh;
-      z-index: 60;
-      transition: transform 0.22s ease;
+      width: 245px; flex-shrink: 0; background: var(--sidebar); color: #e5e7eb;
+      display: flex; flex-direction: column; position: sticky; top: 0; height: 100dvh;
+      z-index: 60; transition: transform 0.22s ease;
     }
     .sidebar-brand {
-      padding: 16px 14px;
-      border-bottom: 1px solid rgba(255,255,255,0.08);
-      display: flex;
-      align-items: center;
-      gap: 10px;
+      padding: 16px 14px; border-bottom: 1px solid rgba(255,255,255,0.08);
+      display: flex; align-items: center; gap: 10px;
     }
     .sidebar-brand img {
-      width: 44px;
-      height: 44px;
-      border-radius: 50%;
-      object-fit: cover;
-      border: 2px solid #facc15;
-      background: #fff;
+      width: 44px; height: 44px; border-radius: 50%; object-fit: cover;
+      border: 2px solid #facc15; background: #fff;
     }
     .sidebar-brand strong { font-size: 13.5px; color: #fff; display: block; line-height: 1.2; }
     .sidebar-brand small { font-size: 11px; color: #9ca3af; }
 
     .nav-list { padding: 10px 8px; flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 3px; }
     .nav-item {
-      width: 100%;
-      border: none;
-      background: transparent;
-      color: #d1d5db;
-      padding: 10px 12px;
-      border-radius: 8px;
-      font-size: 13px;
-      font-weight: 600;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      cursor: pointer;
-      text-align: left;
+      width: 100%; border: none; background: transparent; color: #d1d5db;
+      padding: 10px 12px; border-radius: 8px; font-size: 13px; font-weight: 600;
+      display: flex; align-items: center; justify-content: space-between; cursor: pointer; text-align: left;
     }
     .nav-item:hover { background: var(--sidebar-hover); color: #fff; }
     .nav-item.active { background: var(--red); color: #fff; }
     .nav-left { display: flex; align-items: center; gap: 10px; }
     .nav-badge {
-      background: var(--red);
-      color: #fff;
-      font-size: 11px;
-      font-weight: 800;
-      padding: 2px 7px;
-      border-radius: 999px;
-      min-width: 22px;
-      text-align: center;
+      background: var(--red); color: #fff; font-size: 11px; font-weight: 800;
+      padding: 2px 7px; border-radius: 999px; min-width: 22px; text-align: center;
     }
     .nav-item.active .nav-badge { background: rgba(0,0,0,0.28); }
 
-    /* Main */
     .main-wrap { flex: 1; min-width: 0; display: flex; flex-direction: column; }
     .topbar {
-      background: #fff;
-      border-bottom: 1px solid var(--border);
-      padding: 10px 16px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      flex-wrap: wrap;
-      position: sticky;
-      top: 0;
-      z-index: 40;
+      background: #fff; border-bottom: 1px solid var(--border); padding: 10px 16px;
+      display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+      position: sticky; top: 0; z-index: 40;
     }
     .topbar-left { display: flex; align-items: center; gap: 10px; }
     .menu-toggle {
-      display: none;
-      border: 1px solid var(--border);
-      background: #fff;
-      width: 36px;
-      height: 36px;
-      border-radius: 8px;
-      font-size: 15px;
-      cursor: pointer;
+      display: none; border: 1px solid var(--border); background: #fff;
+      width: 36px; height: 36px; border-radius: 8px; font-size: 15px; cursor: pointer;
     }
     .status-chips { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-size: 11.5px; font-weight: 700; }
     .chip { padding: 4px 10px; border-radius: 999px; display: inline-flex; align-items: center; gap: 5px; }
@@ -124,41 +77,16 @@
     .section { display: none; }
     .section.active { display: block; }
 
-    .alert-banner {
-      background: #b91c1c;
-      color: #fff;
-      border-radius: 10px;
-      padding: 14px 16px;
-      margin-bottom: 14px;
-    }
+    .alert-banner { background: #b91c1c; color: #fff; border-radius: 10px; padding: 14px 16px; margin-bottom: 14px; }
     .alert-banner h2 { font-size: 16px; font-weight: 800; margin-bottom: 3px; }
     .alert-banner p { font-size: 12.5px; opacity: 0.95; }
 
-    .card {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 14px;
-      margin-bottom: 14px;
-    }
-
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 14px; margin-bottom: 14px; }
     .table-wrap { width: 100%; overflow-x: auto; }
     table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
-    th {
-      text-align: left;
-      font-size: 11px;
-      text-transform: uppercase;
-      color: var(--muted);
-      padding: 10px 10px;
-      border-bottom: 1px solid var(--border);
-      background: #f9fafb;
-      white-space: nowrap;
-    }
-    td {
-      padding: 11px 10px;
-      border-bottom: 1px solid var(--border);
-      vertical-align: top;
-    }
+    th { text-align: left; font-size: 11px; text-transform: uppercase; color: var(--muted); padding: 10px; border-bottom: 1px solid var(--border); background: #f9fafb; white-space: nowrap; }
+    td { padding: 11px 10px; border-bottom: 1px solid var(--border); vertical-align: top; }
+
     .items-stack { display: flex; flex-direction: column; gap: 3px; line-height: 1.35; }
     .item-line { display: block; color: var(--text); }
     .customer-sub { font-size: 11.5px; color: var(--muted); margin-top: 2px; }
@@ -170,52 +98,39 @@
     .pill-red { background: #fee2e2; color: #b91c1c; }
 
     .btn {
-      border: none;
-      border-radius: 7px;
-      padding: 7px 11px;
-      font-size: 12px;
-      font-weight: 700;
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
-      white-space: nowrap;
+      border: none; border-radius: 7px; padding: 7px 11px; font-size: 12px; font-weight: 700;
+      cursor: pointer; display: inline-flex; align-items: center; gap: 5px; white-space: nowrap;
     }
     .btn-green { background: var(--green); color: #fff; }
     .btn-red { background: var(--red); color: #fff; }
     .btn-blue { background: var(--blue); color: #fff; }
     .btn-light { background: #fff; color: var(--text); border: 1px solid var(--border); }
+    .btn-sm { padding: 5px 8px; font-size: 11.5px; }
 
-    .actions-col { display: flex; flex-direction: column; gap: 6px; min-width: 118px; }
-    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 12px; }
+    .actions-col { display: flex; flex-direction: column; gap: 6px; min-width: 124px; }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 12px; }
     .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 12px; margin-bottom: 14px; }
     .kpi-val { font-size: 22px; font-weight: 800; color: var(--green); margin-top: 4px; }
 
     .form-group { margin-bottom: 10px; }
     .form-group label { display: block; font-size: 12px; font-weight: 700; color: var(--muted); margin-bottom: 4px; }
-    input, select, textarea {
-      width: 100%;
-      padding: 9px 11px;
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      font-size: 13px;
-      background: #fff;
+    input, select, textarea { width: 100%; padding: 9px 11px; border: 1px solid var(--border); border-radius: 8px; font-size: 13px; background: #fff; }
+
+    .slide-card {
+      border: 1px solid var(--border); border-radius: 10px; padding: 10px; background: #f9fafb;
+      display: grid; grid-template-columns: 110px 1fr auto; gap: 12px; align-items: center; margin-bottom: 10px;
     }
+    .slide-thumb { width: 110px; height: 68px; border-radius: 8px; object-fit: cover; background: #e5e7eb; }
+    .slide-actions { display: flex; flex-direction: column; gap: 5px; }
+
+    .menu-item-card { display: flex; gap: 12px; align-items: center; justify-content: space-between; }
+    .menu-thumb { width: 62px; height: 62px; border-radius: 8px; object-fit: cover; background: #e5e7eb; flex-shrink: 0; }
 
     .sidebar-backdrop { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.45); z-index: 55; }
     .toast {
-      position: fixed;
-      top: 16px;
-      left: 50%;
-      transform: translateX(-50%);
-      background: #111827;
-      color: #fff;
-      padding: 10px 16px;
-      border-radius: 10px;
-      font-size: 13px;
-      font-weight: 700;
-      display: none;
-      z-index: 200;
+      position: fixed; top: 16px; left: 50%; transform: translateX(-50%);
+      background: #111827; color: #fff; padding: 10px 16px; border-radius: 10px;
+      font-size: 13px; font-weight: 700; display: none; z-index: 200;
     }
 
     @media (max-width: 860px) {
@@ -223,6 +138,8 @@
       .sidebar.open { transform: translateX(0); }
       .sidebar-backdrop.open { display: block; }
       .menu-toggle { display: inline-grid; place-items: center; }
+      .slide-card { grid-template-columns: 1fr; }
+      .slide-thumb { width: 100%; height: 130px; }
     }
   </style>
 </head>
@@ -238,35 +155,15 @@
       </div>
     </div>
     <nav class="nav-list">
-      <button class="nav-item" data-sec="dashboard" onclick="openSection('dashboard')">
-        <span class="nav-left"><i class="fa-solid fa-gauge-high"></i> Dashboard</span>
-      </button>
-      <button class="nav-item" data-sec="cardapio" onclick="openSection('cardapio')">
-        <span class="nav-left"><i class="fa-solid fa-utensils"></i> Cardápio</span>
-      </button>
-      <button class="nav-item active" data-sec="pedidos" onclick="openSection('pedidos')">
-        <span class="nav-left"><i class="fa-solid fa-receipt"></i> Pedidos</span>
-        <span class="nav-badge" id="badgePedidos">0</span>
-      </button>
-      <button class="nav-item" data-sec="finalizados" onclick="openSection('finalizados')">
-        <span class="nav-left"><i class="fa-solid fa-circle-check"></i> Finalizados / Entregues</span>
-      </button>
-      <button class="nav-item" data-sec="excluidos" onclick="openSection('excluidos')">
-        <span class="nav-left"><i class="fa-solid fa-trash"></i> Pedidos Excluídos</span>
-        <span class="nav-badge" id="badgeExcluidos">0</span>
-      </button>
-      <button class="nav-item" data-sec="clientes" onclick="openSection('clientes')">
-        <span class="nav-left"><i class="fa-solid fa-users"></i> Clientes</span>
-      </button>
-      <button class="nav-item" data-sec="avaliacoes" onclick="openSection('avaliacoes')">
-        <span class="nav-left"><i class="fa-solid fa-star"></i> Avaliações</span>
-      </button>
-      <button class="nav-item" data-sec="relatorios" onclick="openSection('relatorios')">
-        <span class="nav-left"><i class="fa-solid fa-chart-line"></i> Relatórios</span>
-      </button>
-      <button class="nav-item" data-sec="config" onclick="openSection('config')">
-        <span class="nav-left"><i class="fa-solid fa-gear"></i> Configurações</span>
-      </button>
+      <button class="nav-item" data-sec="dashboard" onclick="openSection('dashboard')"><span class="nav-left"><i class="fa-solid fa-gauge-high"></i> Dashboard</span></button>
+      <button class="nav-item" data-sec="cardapio" onclick="openSection('cardapio')"><span class="nav-left"><i class="fa-solid fa-utensils"></i> Cardápio</span></button>
+      <button class="nav-item active" data-sec="pedidos" onclick="openSection('pedidos')"><span class="nav-left"><i class="fa-solid fa-receipt"></i> Pedidos</span><span class="nav-badge" id="badgePedidos">0</span></button>
+      <button class="nav-item" data-sec="finalizados" onclick="openSection('finalizados')"><span class="nav-left"><i class="fa-solid fa-circle-check"></i> Finalizados / Entregues</span></button>
+      <button class="nav-item" data-sec="excluidos" onclick="openSection('excluidos')"><span class="nav-left"><i class="fa-solid fa-trash"></i> Pedidos Excluídos</span><span class="nav-badge" id="badgeExcluidos">0</span></button>
+      <button class="nav-item" data-sec="clientes" onclick="openSection('clientes')"><span class="nav-left"><i class="fa-solid fa-users"></i> Clientes</span></button>
+      <button class="nav-item" data-sec="avaliacoes" onclick="openSection('avaliacoes')"><span class="nav-left"><i class="fa-solid fa-star"></i> Avaliações</span></button>
+      <button class="nav-item" data-sec="relatorios" onclick="openSection('relatorios')"><span class="nav-left"><i class="fa-solid fa-chart-line"></i> Relatórios</span></button>
+      <button class="nav-item" data-sec="config" onclick="openSection('config')"><span class="nav-left"><i class="fa-solid fa-gear"></i> Configurações & Slides</span></button>
     </nav>
   </aside>
 
@@ -278,9 +175,7 @@
       </div>
       <div class="status-chips">
         <span class="chip chip-red" id="admHoursChip">Fechado (11:00–13:30)</span>
-        <button class="chip chip-gray" style="cursor:pointer;" id="soundBtn" onclick="toggleSound()">
-          <i class="fa-solid fa-volume-high"></i> Som ligado
-        </button>
+        <button class="chip chip-gray" style="cursor:pointer;" id="soundBtn" onclick="toggleSound()"><i class="fa-solid fa-volume-high"></i> Som ligado</button>
         <span class="chip chip-green"><i class="fa-solid fa-database"></i> Firestore Online</span>
       </div>
     </header>
@@ -296,18 +191,9 @@
           <div class="table-wrap">
             <table>
               <thead>
-                <tr>
-                  <th>Código / Cliente</th>
-                  <th>Itens</th>
-                  <th>Total</th>
-                  <th>Pagamento</th>
-                  <th>Status</th>
-                  <th>Ações</th>
-                </tr>
+                <tr><th>Código / Cliente</th><th>Itens</th><th>Total</th><th>Pagamento</th><th>Status</th><th>Ações</th></tr>
               </thead>
-              <tbody id="ordersTableBody">
-                <tr><td colspan="6" style="color:var(--muted);">Carregando pedidos...</td></tr>
-              </tbody>
+              <tbody id="ordersTableBody"><tr><td colspan="6" style="color:var(--muted);">Carregando pedidos...</td></tr></tbody>
             </table>
           </div>
         </div>
@@ -358,8 +244,9 @@
       <!-- CARDÁPIO -->
       <section class="section" id="sec-cardapio">
         <div class="card">
-          <strong style="display:block;margin-bottom:10px;">Adicionar item</strong>
-          <form onsubmit="addMenuItem(event)" class="grid-2">
+          <strong style="display:block;margin-bottom:10px;" id="menuFormTitle">Adicionar item</strong>
+          <form onsubmit="saveMenuItem(event)" class="grid-2">
+            <input type="hidden" id="editItemId">
             <div class="form-group"><label>Nome</label><input id="itemName" required></div>
             <div class="form-group"><label>Preço (R$)</label><input id="itemPrice" type="number" step="0.01" required></div>
             <div class="form-group">
@@ -367,8 +254,12 @@
               <select id="itemCat"><option value="prato">Prato</option><option value="bebida">Bebida</option></select>
             </div>
             <div class="form-group"><label>Imagem (URL)</label><input id="itemImg" placeholder="https://..."></div>
-            <div class="form-group" style="grid-column:1/-1;"><label>Descrição</label><input id="itemDesc"></div>
-            <div style="grid-column:1/-1;"><button class="btn btn-red" type="submit">Salvar</button></div>
+            <div class="form-group"><label>Tag Promo (opcional)</label><input id="itemPromo" placeholder="Ex: -10% ou Destaque"></div>
+            <div class="form-group"><label>Descrição</label><input id="itemDesc"></div>
+            <div style="grid-column:1/-1;display:flex;gap:8px;flex-wrap:wrap;">
+              <button class="btn btn-red" type="submit" id="btnSaveItem">Salvar</button>
+              <button class="btn btn-light" type="button" onclick="resetMenuForm()">Limpar</button>
+            </div>
           </form>
         </div>
         <div class="grid-2" id="menuAdminList"></div>
@@ -399,8 +290,22 @@
         </div>
       </section>
 
-      <!-- CONFIGURAÇÕES -->
+      <!-- CONFIGURAÇÕES & SLIDES -->
       <section class="section" id="sec-config">
+        <div class="card">
+          <strong style="display:block;margin-bottom:10px;">Slides / Banners do Carrossel</strong>
+          <div class="grid-2" style="margin-bottom:10px;">
+            <div class="form-group"><label>URL da Imagem do Slide</label><input id="slideImg" placeholder="https://..."></div>
+            <div class="form-group"><label>Título</label><input id="slideTitle" placeholder="Ex: Pratos caseiros na hora"></div>
+            <div class="form-group" style="grid-column:1/-1;"><label>Subtítulo</label><input id="slideSub" placeholder="Ex: Entrega rápida e pagamento via Pix"></div>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;">
+            <button class="btn btn-blue" type="button" onclick="addSlideDraft()"><i class="fa-solid fa-plus"></i> Adicionar Slide</button>
+            <button class="btn btn-green" type="button" onclick="saveSlidesOnly()"><i class="fa-solid fa-floppy-disk"></i> Salvar Slides no Firestore</button>
+          </div>
+          <div id="slidesManagerList"></div>
+        </div>
+
         <div class="card">
           <strong style="display:block;margin-bottom:10px;">Configuração da Loja (`config/store`)</strong>
           <form onsubmit="saveConfig(event)" class="grid-2">
@@ -413,10 +318,10 @@
             <div class="form-group"><label>Abertura</label><input id="cfgOpen" type="time"></div>
             <div class="form-group"><label>Fechamento</label><input id="cfgClose" type="time"></div>
             <div class="form-group" style="grid-column:1/-1;">
-              <label>Banners (1 por linha: imagem | título | subtítulo)</label>
+              <label>Banners em texto (1 por linha: imagem | título | subtítulo)</label>
               <textarea id="cfgBanners" rows="3"></textarea>
             </div>
-            <div style="grid-column:1/-1;"><button class="btn btn-green" type="submit">Salvar Configuração</button></div>
+            <div style="grid-column:1/-1;"><button class="btn btn-green" type="submit">Salvar Configuração Completa</button></div>
           </form>
         </div>
       </section>
@@ -428,17 +333,20 @@
   <script type="module">
     import { db } from "./firebase-config.js";
     import {
-      collection, doc, addDoc, updateDoc, setDoc, onSnapshot, query, orderBy, serverTimestamp
+      collection, doc, addDoc, updateDoc, deleteDoc, setDoc, onSnapshot, query, orderBy, serverTimestamp
     } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-firestore.js";
 
     const DELETED_PASS = '1234';
-    let deletedUnlocked = false;
     let soundOn = true;
     let orders = [];
     let menuItems = [];
     let customers = [];
     let reviews = [];
-    let storeConfig = { name: 'Restaurante Sabor Caseiro', phone: '(98) 98574-2880', address: 'São Luís/MA', fee: 5, pix: '', logo: 'food.png', openTime: '11:00', closeTime: '13:30', banners: [] };
+    let slidesDraft = [];
+    let storeConfig = {
+      name: 'Restaurante Sabor Caseiro', phone: '(98) 98574-2880', address: 'São Luís/MA',
+      fee: 5, pix: '', logo: 'food.png', openTime: '11:00', closeTime: '13:30', banners: []
+    };
 
     const parseMoney = v => {
       if (typeof v === 'number') return Number.isFinite(v) ? v : 0;
@@ -515,10 +423,7 @@
             </td>
             <td>${renderItemsHtml(o)}</td>
             <td><strong>${fmt(o.total)}</strong></td>
-            <td>
-              <div>Pix</div>
-              <div class="customer-sub">${paid ? 'Pago' : 'Aguardando Pix'}</div>
-            </td>
+            <td><div>Pix</div><div class="customer-sub">${paid ? 'Pago' : 'Aguardando Pix'}</div></td>
             <td>${statusPill(curStatus)}</td>
             <td>
               <div class="actions-col">
@@ -581,23 +486,54 @@
 
     window.unlockDeleted = () => {
       if (document.getElementById('deletedPass').value !== DELETED_PASS) return toast('Senha incorreta.');
-      deletedUnlocked = true;
       document.getElementById('deletedGate').style.display = 'none';
       document.getElementById('deletedCard').style.display = 'block';
     };
 
-    window.addMenuItem = async e => {
+    window.resetMenuForm = () => {
+      document.getElementById('editItemId').value = '';
+      document.getElementById('menuFormTitle').textContent = 'Adicionar item';
+      document.getElementById('itemName').value = '';
+      document.getElementById('itemPrice').value = '';
+      document.getElementById('itemCat').value = 'prato';
+      document.getElementById('itemImg').value = '';
+      document.getElementById('itemPromo').value = '';
+      document.getElementById('itemDesc').value = '';
+    };
+
+    window.editMenuItem = id => {
+      const item = menuItems.find(i => i.id === id);
+      if (!item) return;
+      document.getElementById('editItemId').value = item.id;
+      document.getElementById('menuFormTitle').textContent = 'Editar item';
+      document.getElementById('itemName').value = item.name || '';
+      document.getElementById('itemPrice').value = parseMoney(item.price);
+      document.getElementById('itemCat').value = item.category || 'prato';
+      document.getElementById('itemImg').value = item.img || '';
+      document.getElementById('itemPromo').value = item.promo || '';
+      document.getElementById('itemDesc').value = item.desc || '';
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    };
+
+    window.saveMenuItem = async e => {
       e.preventDefault();
-      await addDoc(collection(db, 'menu_items'), {
+      const id = document.getElementById('editItemId').value;
+      const payload = {
         name: document.getElementById('itemName').value.trim(),
         price: parseMoney(document.getElementById('itemPrice').value),
         category: document.getElementById('itemCat').value,
         img: document.getElementById('itemImg').value.trim(),
-        desc: document.getElementById('itemDesc').value.trim(),
-        active: true
-      });
-      e.target.reset();
-      toast('Item salvo!');
+        promo: document.getElementById('itemPromo').value.trim(),
+        desc: document.getElementById('itemDesc').value.trim()
+      };
+      if (id) {
+        await updateDoc(doc(db, 'menu_items', id), payload);
+        toast('Item atualizado!');
+      } else {
+        await addDoc(collection(db, 'menu_items'), { ...payload, active: true });
+        toast('Item salvo!');
+      }
+      resetMenuForm();
     };
 
     window.toggleItem = async (id, active) => {
@@ -605,24 +541,94 @@
       toast(!active ? 'Item ativado' : 'Item ocultado');
     };
 
+    window.removeMenuItem = async id => {
+      await deleteDoc(doc(db, 'menu_items', id));
+      toast('Item removido do cardápio.');
+    };
+
     function renderMenu() {
       document.getElementById('menuAdminList').innerHTML = menuItems.map(i => `
-        <div class="card" style="display:flex;justify-content:space-between;align-items:center;gap:10px;">
-          <div>
-            <strong>${i.name}</strong>
-            <div class="customer-sub">${i.category || 'prato'} · ${fmt(i.price)}</div>
+        <div class="card menu-item-card">
+          <div style="display:flex;gap:10px;align-items:center;min-width:0;">
+            <img class="menu-thumb" src="${i.img || 'food.png'}" onerror="this.src='food.png'">
+            <div style="min-width:0;">
+              <strong>${i.name}</strong>
+              <div class="customer-sub">${i.category || 'prato'} · ${fmt(i.price)} · ${i.active === false ? 'Oculto' : 'Ativo'}</div>
+            </div>
           </div>
-          <button class="btn btn-light" onclick="toggleItem('${i.id}', ${i.active !== false})">${i.active === false ? 'Ativar' : 'Ocultar'}</button>
+          <div style="display:flex;gap:5px;flex-wrap:wrap;">
+            <button class="btn btn-light btn-sm" onclick="editMenuItem('${i.id}')">Editar</button>
+            <button class="btn btn-light btn-sm" onclick="toggleItem('${i.id}', ${i.active !== false})">${i.active === false ? 'Ativar' : 'Ocultar'}</button>
+            <button class="btn btn-red btn-sm" onclick="removeMenuItem('${i.id}')"><i class="fa-solid fa-trash"></i></button>
+          </div>
         </div>
       `).join('') || '<p style="color:var(--muted);">Sem itens.</p>';
     }
 
+    function renderSlidesManager() {
+      document.getElementById('slidesManagerList').innerHTML = slidesDraft.map((b, idx) => `
+        <div class="slide-card">
+          <img class="slide-thumb" src="${b.img || 'food.png'}" onerror="this.src='food.png'">
+          <div>
+            <strong>${b.title || 'Sem título'}</strong>
+            <div class="customer-sub">${b.subtitle || ''}</div>
+            <div class="customer-sub" style="word-break:break-all;">${b.img || ''}</div>
+          </div>
+          <div class="slide-actions">
+            <button class="btn btn-light btn-sm" onclick="moveSlide(${idx}, -1)">↑ Subir</button>
+            <button class="btn btn-light btn-sm" onclick="moveSlide(${idx}, 1)">↓ Descer</button>
+            <button class="btn btn-red btn-sm" onclick="removeSlide(${idx})">Remover</button>
+          </div>
+        </div>
+      `).join('') || '<p style="color:var(--muted);font-size:12.5px;">Nenhum slide cadastrado.</p>';
+
+      document.getElementById('cfgBanners').value = slidesDraft
+        .map(b => `${b.img || ''} | ${b.title || ''} | ${b.subtitle || ''}`)
+        .join('\n');
+    }
+
+    window.addSlideDraft = () => {
+      const img = document.getElementById('slideImg').value.trim();
+      const title = document.getElementById('slideTitle').value.trim();
+      const subtitle = document.getElementById('slideSub').value.trim();
+      if (!img && !title) return toast('Informe pelo menos a imagem ou título do slide.');
+      slidesDraft.push({ img, title, subtitle });
+      document.getElementById('slideImg').value = '';
+      document.getElementById('slideTitle').value = '';
+      document.getElementById('slideSub').value = '';
+      renderSlidesManager();
+      toast('Slide adicionado (clique em Salvar Slides no Firestore).');
+    };
+
+    window.moveSlide = (idx, dir) => {
+      const target = idx + dir;
+      if (target < 0 || target >= slidesDraft.length) return;
+      const tmp = slidesDraft[idx];
+      slidesDraft[idx] = slidesDraft[target];
+      slidesDraft[target] = tmp;
+      renderSlidesManager();
+    };
+
+    window.removeSlide = idx => {
+      slidesDraft.splice(idx, 1);
+      renderSlidesManager();
+    };
+
+    window.saveSlidesOnly = async () => {
+      await setDoc(doc(db, 'config', 'store'), { banners: slidesDraft }, { merge: true });
+      toast('Slides salvos no Firestore!');
+    };
+
     window.saveConfig = async e => {
       e.preventDefault();
-      const banners = document.getElementById('cfgBanners').value.split('\n').map(l => l.trim()).filter(Boolean).map(l => {
-        const [img, title, subtitle] = l.split('|').map(s => (s || '').trim());
-        return { img, title, subtitle };
-      });
+      const textLines = document.getElementById('cfgBanners').value.split('\n').map(l => l.trim()).filter(Boolean);
+      const banners = textLines.length
+        ? textLines.map(l => {
+            const [img, title, subtitle] = l.split('|').map(s => (s || '').trim());
+            return { img, title, subtitle };
+          })
+        : slidesDraft;
+
       await setDoc(doc(db, 'config', 'store'), {
         name: document.getElementById('cfgName').value.trim(),
         phone: document.getElementById('cfgPhone').value.trim(),
@@ -634,7 +640,7 @@
         closeTime: document.getElementById('cfgClose').value,
         banners
       }, { merge: true });
-      toast('Configuração salva!');
+      toast('Configuração completa salva!');
     };
 
     onSnapshot(query(collection(db, 'orders'), orderBy('createdAt', 'desc')), snap => {
@@ -664,6 +670,7 @@
     onSnapshot(doc(db, 'config', 'store'), snap => {
       if (!snap.exists()) return;
       storeConfig = { ...storeConfig, ...snap.data() };
+      slidesDraft = Array.isArray(storeConfig.banners) ? storeConfig.banners.map(b => ({ ...b })) : [];
       document.getElementById('admStoreName').textContent = storeConfig.name || 'Restaurante Sabor Caseiro';
       document.getElementById('admLogo').src = storeConfig.logo || 'food.png';
       document.getElementById('admHoursChip').textContent = `${storeConfig.openTime || '11:00'}–${storeConfig.closeTime || '13:30'}`;
@@ -675,7 +682,7 @@
       document.getElementById('cfgLogo').value = storeConfig.logo || 'food.png';
       document.getElementById('cfgOpen').value = storeConfig.openTime || '';
       document.getElementById('cfgClose').value = storeConfig.closeTime || '';
-      document.getElementById('cfgBanners').value = (storeConfig.banners || []).map(b => `${b.img || ''} | ${b.title || ''} | ${b.subtitle || ''}`).join('\n');
+      renderSlidesManager();
     });
   </script>
 </body>
