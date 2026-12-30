@@ -261,7 +261,7 @@
           <div class="form-group"><label>Telefone</label><input id="cfgPhone" required></div>
           <div class="form-group"><label>Endereço</label><input id="cfgAddress" required></div>
           <div class="form-group"><label>Taxa de Entrega (R$)</label><input id="cfgFee" type="number" step="0.01" required></div>
-          <div class="form-group"><label>Chave Pix</label><input id="cfgPix" required></div>
+          <div class="form-group"><label>Chave Pix (apenas a chave, sem Copia e Cola)</label><input id="cfgPix" required></div>
           <div class="form-group"><label>Logo / Capa (URL ou arquivo)</label><input id="cfgLogo" placeholder="food.png"></div>
           <div class="form-group"><label>Abertura</label><input id="cfgOpen" type="time"></div>
           <div class="form-group"><label>Fechamento</label><input id="cfgClose" type="time"></div>
@@ -337,8 +337,15 @@
       banners: []
     };
 
-    const fmt = v => 'R$ ' + Number(v || 0).toFixed(2).replace('.', ',');
-    const fmtNum = v => Number(v || 0).toFixed(2).replace('.', ',');
+    const parseMoney = v => {
+      if (typeof v === 'number') return Number.isFinite(v) ? v : 0;
+      const cleaned = String(v ?? '0').replace(/[^\d,.-]/g, '').replace(',', '.');
+      const n = Number(cleaned);
+      return Number.isFinite(n) ? n : 0;
+    };
+
+    const fmt = v => 'R$ ' + parseMoney(v).toFixed(2).replace('.', ',');
+    const fmtNum = v => parseMoney(v).toFixed(2).replace('.', ',');
 
     function showToast(msg) {
       const t = document.getElementById('toast');
@@ -354,12 +361,30 @@
       document.getElementById('sec-' + tab).classList.add('active');
     };
 
+    function computeOrderTotal(order) {
+      if (Array.isArray(order?.orderItems) && order.orderItems.length) {
+        const itemsSum = order.orderItems.reduce((acc, it) => {
+          const qty = Math.max(1, Number(it.qty || 1));
+          const line = it.lineTotal !== undefined ? parseMoney(it.lineTotal) : parseMoney(it.price) * qty;
+          return acc + line;
+        }, 0);
+        const fee = order.deliveryFee !== undefined ? parseMoney(order.deliveryFee) : 0;
+        const computed = itemsSum + fee;
+        return computed > 0 ? computed : parseMoney(order.total);
+      }
+      return parseMoney(order?.total);
+    }
+
     function extractOrderItems(order) {
       if (Array.isArray(order?.orderItems) && order.orderItems.length) {
-        return order.orderItems.map(item => ({
-          label: `${Number(item.qty || 1)}x ${String(item.name || '').trim()}`,
-          total: Number(item.lineTotal ?? (Number(item.price || 0) * Number(item.qty || 1)))
-        }));
+        return order.orderItems.map(item => {
+          const qty = Math.max(1, Number(item.qty || 1));
+          const lineTotal = item.lineTotal !== undefined ? parseMoney(item.lineTotal) : parseMoney(item.price) * qty;
+          return {
+            label: `${qty}x ${String(item.name || '').trim()}`,
+            total: lineTotal
+          };
+        });
       }
       if (!order?.items) return [];
       return String(order.items)
@@ -369,8 +394,7 @@
         .map(raw => {
           const match = raw.match(/^(.*?)(?:\s+[—-]\s+|\s+R\$\s*)([\d.,]+)$/i);
           if (match) {
-            const val = Number(match[2].replace(/\./g, '').replace(',', '.'));
-            return { label: match[1].trim(), total: Number.isFinite(val) ? val : 0 };
+            return { label: match[1].trim(), total: parseMoney(match[2]) };
           }
           return { label: raw, total: 0 };
         });
@@ -394,7 +418,7 @@
         }
         const g = map.get(key);
         g.orders.push(order);
-        g.total += Number(order.total || 0);
+        g.total += computeOrderTotal(order);
         g.items.push(...extractOrderItems(order));
       }
       return Array.from(map.values());
@@ -451,6 +475,7 @@
 
       const nonDeleted = allOrders.filter(o => o.status !== 'Excluído');
       document.getElementById('ordersCardsList').innerHTML = nonDeleted.map(o => {
+        const total = computeOrderTotal(o);
         const lines = extractOrderItems(o)
           .map(it => `${it.label}${'·'.repeat(Math.max(3, 26 - it.label.length - fmtNum(it.total).length))}${fmt(it.total)}`)
           .join('\n');
@@ -465,7 +490,7 @@
               <span class="pill pill-yellow">${o.status || 'Pendente'}</span>
             </div>
             <pre class="grouped-pre" style="margin-top:10px;padding:10px;">${lines || 'Sem itens'}</pre>
-            <div style="margin-top:8px;font-weight:800;color:var(--green);">Total: ${fmt(o.total)} (Pix)</div>
+            <div style="margin-top:8px;font-weight:800;color:var(--green);">Total: ${fmt(total)} (Pix)</div>
             <div class="order-actions">
               ${o.paymentStatus !== 'paid' ? `<button class="btn btn-green btn-sm" onclick="confirmPix('${o.id}')"><i class="fa-solid fa-check"></i> Confirmar Pix</button>` : ''}
               <button class="btn btn-blue btn-sm" onclick="setOrderStatus('${o.id}', 'Saiu para entrega')">Saiu p/ entrega</button>
@@ -480,7 +505,7 @@
       document.getElementById('deletedOrdersList').innerHTML = deleted.map(o => `
         <div class="card">
           <strong>${o.clientName || 'Cliente'}</strong> <span class="pill pill-red">Excluído</span>
-          <div style="font-size:12.5px;color:var(--muted);margin:4px 0;">${o.orderCode || o.id} · ${fmt(o.total)}</div>
+          <div style="font-size:12.5px;color:var(--muted);margin:4px 0;">${o.orderCode || o.id} · ${fmt(computeOrderTotal(o))}</div>
           <button class="btn btn-green btn-sm" onclick="setOrderStatus('${o.id}', 'Em preparo')">Restaurar</button>
         </div>
       `).join('') || '<p style="color:var(--muted);">Nenhum pedido excluído.</p>';
@@ -533,7 +558,7 @@
       e.preventDefault();
       await addDoc(collection(db, 'menu_items'), {
         name: document.getElementById('itemName').value.trim(),
-        price: Number(document.getElementById('itemPrice').value || 0),
+        price: parseMoney(document.getElementById('itemPrice').value),
         category: document.getElementById('itemCategory').value,
         img: document.getElementById('itemImg').value.trim(),
         desc: document.getElementById('itemDesc').value.trim(),
@@ -578,7 +603,7 @@
         name: document.getElementById('cfgName').value.trim(),
         phone: document.getElementById('cfgPhone').value.trim(),
         address: document.getElementById('cfgAddress').value.trim(),
-        fee: Number(document.getElementById('cfgFee').value || 0),
+        fee: parseMoney(document.getElementById('cfgFee').value),
         pix: document.getElementById('cfgPix').value.trim(),
         logo: document.getElementById('cfgLogo').value.trim() || 'food.png',
         openTime: document.getElementById('cfgOpen').value,
@@ -604,7 +629,7 @@
       document.getElementById('cfgName').value = storeConfig.name || '';
       document.getElementById('cfgPhone').value = storeConfig.phone || '';
       document.getElementById('cfgAddress').value = storeConfig.address || '';
-      document.getElementById('cfgFee').value = storeConfig.fee ?? 5;
+      document.getElementById('cfgFee').value = parseMoney(storeConfig.fee ?? 5);
       document.getElementById('cfgPix').value = storeConfig.pix || '';
       document.getElementById('cfgLogo').value = storeConfig.logo || 'food.png';
       document.getElementById('cfgOpen').value = storeConfig.openTime || '';
